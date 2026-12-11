@@ -126,26 +126,21 @@
   .dock-item:hover .dock-fly{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
   .dock-fly-panel{
     display:flex;align-items:center;gap:4px;
-    height:44px;
+    height:52px;
     background:rgba(255,255,255,.98);backdrop-filter:blur(20px);
     border:1px solid var(--line);border-radius:14px;
     box-shadow:var(--shadow-lg);
     padding:3px 8px;
   }
   .df-tile{
-    min-width:72px;width:auto;height:36px;padding:4px 8px;border-radius:9px;
-    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
-    cursor:pointer;color:var(--ink);
+    width:44px;min-width:44px;height:44px;padding:0;border-radius:12px;
+    display:grid;place-items:center;
+    cursor:pointer;color:var(--ink-2);
     transition:background .18s ease,color .18s ease,transform .18s ease;
   }
-  .df-tile svg{width:18px;height:18px;flex-shrink:0}
-  .df-tile span{
-    font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
-    color:var(--ink-2);text-align:center;line-height:1.1;white-space:nowrap;
-    transition:color .18s ease;
-  }
-  .df-tile:hover{background:var(--sap-soft);color:var(--sap);transform:translateY(-1px)}
-  .df-tile:hover span{color:var(--sap-2)}
+  .df-tile svg{width:22px;height:22px;flex-shrink:0}
+  .df-tile span{display:none}
+  .df-tile:hover{background:var(--sap-soft);color:var(--sap);transform:scale(1.08)}
 
   /* ===== Main stage ===== */
   .stage{
@@ -306,8 +301,8 @@
     .cf-card[data-pos="-1"]{transform:translateX(-200px) translateZ(-120px) rotateY(25deg) scale(.86)}
     .cf-card[data-pos="1"]{transform:translateX(200px) translateZ(-120px) rotateY(-25deg) scale(.86)}
     .mega-grid{grid-template-columns:repeat(2,1fr)}
-    .df-tile{min-width:72px;width:auto}
-    .df-tile svg{width:18px;height:18px}
+    .df-tile{width:44px;min-width:44px;height:44px}
+    .df-tile svg{width:22px;height:22px}
   }
 </style>
 </head>
