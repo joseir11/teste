@@ -114,7 +114,7 @@
   }
   .dock-item:hover .tip{opacity:1;transform:translateY(-50%) translateX(0)}
 
-  /* Flyout de submenus (hover no item do dock) */
+  /* ===== Flyout de submenu — formato do HTML base: painel horizontal com tiles de ícone + rótulo ===== */
   .dock-fly{
     position:absolute;left:100%;top:50%;
     transform:translateY(-50%) translateX(-6px);
@@ -125,34 +125,26 @@
   }
   .dock-item:hover .dock-fly{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
   .dock-fly-panel{
-    width:252px;
+    display:flex;align-items:stretch;gap:4px;
     background:rgba(255,255,255,.98);backdrop-filter:blur(20px);
     border:1px solid var(--line);border-radius:16px;
     box-shadow:var(--shadow-lg);
-    padding:12px;
+    padding:12px 10px;
   }
-  .dock-fly-head{
-    font-size:9px;letter-spacing:2px;color:var(--sap);font-weight:700;
-    text-transform:uppercase;padding:2px 6px 8px;
+  .df-tile{
+    width:78px;padding:10px 4px 9px;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;gap:9px;
+    cursor:pointer;color:var(--ink);
+    transition:background .18s ease,color .18s ease,transform .18s ease;
   }
-  .df-sub{
-    display:flex;align-items:center;gap:10px;
-    padding:8px 10px;border-radius:10px;cursor:pointer;
-    border:1px solid transparent;
-    transition:all .18s ease;
+  .df-tile svg{width:34px;height:34px}
+  .df-tile span{
+    font-size:9.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;
+    color:var(--ink-2);text-align:center;line-height:1.2;
+    transition:color .18s ease;
   }
-  .df-sub:hover{background:var(--sap-soft);border-color:rgba(0,112,242,.18);transform:translateX(2px)}
-  .df-ico{
-    width:26px;height:26px;border-radius:7px;background:var(--bg-2);
-    display:grid;place-items:center;color:var(--sap);flex-shrink:0;
-    box-shadow:var(--shadow-sm);
-  }
-  .df-ico svg{width:13px;height:13px}
-  .df-txt{flex:1;display:flex;flex-direction:column;line-height:1.2}
-  .df-txt b{font-size:12px;font-weight:600;color:var(--ink)}
-  .df-txt span{font-size:10px;color:var(--ink-3);margin-top:1px}
-  .df-arrow{color:var(--ink-3);font-size:12px;transition:transform .18s ease,color .18s ease}
-  .df-sub:hover .df-arrow{transform:translateX(3px);color:var(--sap)}
+  .df-tile:hover{background:var(--sap-soft);color:var(--sap);transform:translateY(-2px)}
+  .df-tile:hover span{color:var(--sap-2)}
 
   /* ===== Main stage ===== */
   .stage{
@@ -313,7 +305,8 @@
     .cf-card[data-pos="-1"]{transform:translateX(-200px) translateZ(-120px) rotateY(25deg) scale(.86)}
     .cf-card[data-pos="1"]{transform:translateX(200px) translateZ(-120px) rotateY(-25deg) scale(.86)}
     .mega-grid{grid-template-columns:repeat(2,1fr)}
-    .dock-fly-panel{width:220px}
+    .df-tile{width:64px}
+    .df-tile svg{width:28px;height:28px}
   }
 </style>
 </head>
@@ -347,11 +340,22 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/><path d="M14 3v3a1 1 0 001 1h3"/></svg>
     <div class="dock-fly">
       <div class="dock-fly-panel">
-        <div class="dock-fly-head">MI01 · Inventário</div>
-        <div class="df-sub" data-sub="mi01-create"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div><div class="df-txt"><b>Criar documento</b><span>Novo inventário</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="mi01-change"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 113 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></div><div class="df-txt"><b>Modificar</b><span>Editar documento existente</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="mi04"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><div class="df-txt"><b>Lançar contagem</b><span>MI04 · efetivar</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="mi21"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="df-txt"><b>Exibir documento</b><span>MI21 · consulta</span></div><div class="df-arrow">→</div></div>
+        <div class="df-tile" data-sub="mi01-create" title="Criar documento de inventário">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg>
+          <span>Criar</span>
+        </div>
+        <div class="df-tile" data-sub="mi01-change" title="Modificar documento">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          <span>Modificar</span>
+        </div>
+        <div class="df-tile" data-sub="mi04" title="Lançar contagem · MI04">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
+          <span>Contagem</span>
+        </div>
+        <div class="df-tile" data-sub="mi21" title="Exibir documento · MI21">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="13.5" r="2.5"/><path d="M13.5 15.5L16 18"/></svg>
+          <span>Exibir</span>
+        </div>
       </div>
     </div>
   </div>
@@ -360,10 +364,18 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
     <div class="dock-fly">
       <div class="dock-fly-panel">
-        <div class="dock-fly-head">MB52 · Estoque</div>
-        <div class="df-sub" data-sub="mb52-list"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><div class="df-txt"><b>Lista de estoques</b><span>Consulta completa</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="mb52-val"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><div class="df-txt"><b>Valores em estoque</b><span>Visão financeira</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="mb52-exp"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div><div class="df-txt"><b>Exportar Excel</b><span>Download da lista</span></div><div class="df-arrow">→</div></div>
+        <div class="df-tile" data-sub="mb52-list" title="Lista de estoques">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v7l9 5 9-5V9"/><path d="M12 14v7"/><path d="M7.5 11.5v7M16.5 11.5v7"/></svg>
+          <span>Lista</span>
+        </div>
+        <div class="df-tile" data-sub="mb52-val" title="Valores em estoque">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5H10.5a2 2 0 000 4h3a2 2 0 010 4H9"/></svg>
+          <span>Valores</span>
+        </div>
+        <div class="df-tile" data-sub="mb52-exp" title="Exportar para Excel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>
+          <span>Exportar</span>
+        </div>
       </div>
     </div>
   </div>
@@ -372,10 +384,18 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4h-14a2 2 0 00-2 2v14l4-3 4 3 4-3 4 3V6a2 2 0 00-2-2z"/><path d="M8 9h8M8 13h5"/></svg>
     <div class="dock-fly">
       <div class="dock-fly-panel">
-        <div class="dock-fly-head">CN52N · Reservas</div>
-        <div class="df-sub" data-sub="cn52n-analise"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg></div><div class="df-txt"><b>Análise por PEP</b><span>Visão consolidada</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="cn52n-mat"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></div><div class="df-txt"><b>Por material</b><span>Agrupamento por item</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="cn52n-quit"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="df-txt"><b>Baixar reservas</b><span>Quitamento em lote</span></div><div class="df-arrow">→</div></div>
+        <div class="df-tile" data-sub="cn52n-analise" title="Análise por PEP">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/><circle cx="7" cy="14" r="1"/><circle cx="11" cy="10" r="1"/><circle cx="15" cy="14" r="1"/><circle cx="20" cy="8" r="1"/></svg>
+          <span>PEP</span>
+        </div>
+        <div class="df-tile" data-sub="cn52n-mat" title="Reservas por material">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/><path d="M13 13h4M13 17h4"/></svg>
+          <span>Material</span>
+        </div>
+        <div class="df-tile" data-sub="cn52n-quit" title="Baixar reservas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4h-14a2 2 0 00-2 2v14l4-3 4 3 4-3 4 3V6a2 2 0 00-2-2z"/><path d="M9 11l2.5 2.5L16 9"/></svg>
+          <span>Baixar</span>
+        </div>
       </div>
     </div>
   </div>
@@ -384,11 +404,22 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-2-3"/><path d="M17 17H5l2 3"/><path d="M3 11h14M21 13H7"/></svg>
     <div class="dock-fly">
       <div class="dock-fly-panel">
-        <div class="dock-fly-head">MIGO · Movimentação</div>
-        <div class="df-sub" data-sub="migo-entry"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div><div class="df-txt"><b>Entrada</b><span>Recebimento de material</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="migo-out"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div><div class="df-txt"><b>Saída</b><span>Baixa de material</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="migo-transf"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg></div><div class="df-txt"><b>Transferência</b><span>Entre depósitos</span></div><div class="df-arrow">→</div></div>
-        <div class="df-sub" data-sub="migo-display"><div class="df-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="df-txt"><b>Exibir documento</b><span>Consulta de lançamento</span></div><div class="df-arrow">→</div></div>
+        <div class="df-tile" data-sub="migo-entry" title="Entrada de material">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8.5 9.5L12 13l3.5-3.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+          <span>Entrada</span>
+        </div>
+        <div class="df-tile" data-sub="migo-out" title="Saída de material">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V3M8.5 6.5L12 3l3.5 3.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+          <span>Saída</span>
+        </div>
+        <div class="df-tile" data-sub="migo-transf" title="Transferência entre depósitos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M21 7H8a4 4 0 00-4 4v1"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13a4 4 0 004-4v-1"/></svg>
+          <span>Transf.</span>
+        </div>
+        <div class="df-tile" data-sub="migo-display" title="Exibir documento de movimentação">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Exibir</span>
+        </div>
       </div>
     </div>
   </div>
@@ -539,8 +570,8 @@ dockItems.forEach(it=>it.addEventListener('click',e=>{
   setTimeout(closeDock,250);
 }));
 
-// Submenus do flyout (hover no item do dock)
-document.querySelectorAll('.df-sub').forEach(s=>s.addEventListener('click',e=>{
+// Tiles do flyout (submenu horizontal no hover do item)
+document.querySelectorAll('.df-tile').forEach(s=>s.addEventListener('click',e=>{
   e.stopPropagation();
   const mod=s.closest('.dock-item').dataset.target;
   setActiveDock(mod);
