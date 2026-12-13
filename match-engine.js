@@ -58,7 +58,7 @@
    });
   }
   function allBase(minute){return [0,1].flatMap(t=>linePositions(t,minute))}
-  function effectiveRating(p){for(let team=0;team<2;team++){const index=players[team].indexOf(p);if(index>=0)return Math.max(38,effectiveRating(p)-state.fatigue[team][index]*.52)}return effectiveRating(p)}
+  function effectiveRating(p){for(let team=0;team<2;team++){const index=players[team].indexOf(p);if(index>=0)return Math.max(38,rating(p)-state.fatigue[team][index]*.52)}return rating(p)}
   function active(team,index){return !state.redCards[team].includes(index)}
   function tacticFor(team){
    if(team===0)return plan[0];
