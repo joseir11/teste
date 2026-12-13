@@ -311,7 +311,7 @@ function kick(){
  
  const g=game;
  
- g.from=shape(50,50,0,9,true);g.to=g.from;g.ball=[50,50];g.dest=g.ball;
+ g.from=shape(50,50,0,9,true);g.to=g.from;g.ball=[50,50];g.dest=g.ball;g.referee={x:48,y:50};
  if(!$('stadium').getContext)return;
  g.ctx=$('stadium').getContext('2d');g.bg=backgroundField();g.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  g.names=g.clubs.map(c=>xi(c));g.last=performance.now();loop=requestAnimationFrame(frame)
@@ -383,36 +383,62 @@ function miniature(ctx,x,y,j,i,step,selected,dir){
  ctx.fillStyle=j||!i?'#102a46':'white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(i+1,0,-20);
  ctx.restore()
 }
+function drawReferee(ctx,x,y,step,card){
+ ctx.save();ctx.translate(...proj(x,y));let z=.76+y*.0036;ctx.scale(z,z);
+ ctx.fillStyle='#0a220d65';ctx.beginPath();ctx.ellipse(-10,0,22,4,0,0,Math.PI*2);ctx.fill();
+ ctx.lineCap='round';ctx.translate(0,-Math.abs(step)*2);
+ for(let side of [-1,1]){
+  let foot=side*(4+step*5),lift=side*step*3;
+  ctx.strokeStyle='#b7724a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(3*side,-15);ctx.lineTo(foot,-4+lift);ctx.stroke();
+  ctx.strokeStyle='#080d14';ctx.lineWidth=4.8;ctx.beginPath();ctx.moveTo(foot,-8);ctx.lineTo(foot,-3+lift);ctx.lineTo(foot+4*side,-2+lift);ctx.stroke();
+  ctx.strokeStyle='#151a21';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(3*side,-17);ctx.lineTo(4*side,-12);ctx.stroke();
+  ctx.strokeStyle='#b7724a';ctx.lineWidth=4.6;ctx.beginPath();ctx.moveTo(8*side,-28);ctx.lineTo(12*side-step*4,-19+side*step*3);ctx.stroke();
+  ctx.strokeStyle='#151a21';ctx.lineWidth=5.8;ctx.beginPath();ctx.moveTo(6*side,-30);ctx.lineTo(10*side-step*3,-26);ctx.stroke();
+ }
+ ctx.fillStyle='#111820';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-9,-34,18,18,3);else ctx.rect(-9,-34,18,18);ctx.fill();
+ ctx.fillStyle='#313943';ctx.fillRect(-8,-28,16,2);
+ ctx.fillStyle='#b7724a';ctx.beginPath();ctx.ellipse(0,-38,5.1,6.1,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#211e1c';ctx.beginPath();ctx.ellipse(-.5,-41,5.3,3.8,0,Math.PI,Math.PI*2);ctx.fill();
+ if(card){ctx.save();ctx.translate(13,-35);ctx.rotate(.12);ctx.fillStyle=card.includes('vermelho')?'#d52d3f':'#f2d23b';ctx.fillRect(0,0,8,12);ctx.strokeStyle='#fff';ctx.lineWidth=.8;ctx.strokeRect(0,0,8,12);ctx.restore()}
+ ctx.restore();
+}
 function paint(g,t){
- let phase=cap(t/.82,0,1);let ctx=g.ctx,lerp=(a,b,u)=>a+(b-a)*u;
+ let raw=cap(t,0,1),phase=raw*raw*(3-2*raw);let ctx=g.ctx,lerp=(a,b,u)=>a+(b-a)*u;
  ctx.save();
  let zoom=typeof innerWidth==="number"&&innerWidth<760&&!document.querySelector(".match.wide")?1.42:1;
  let track=cap((g.ball[0]+(g.dest[0]-g.ball[0])*phase-50)*10+600,600/zoom,1200-600/zoom);
  ctx.translate(600-track*zoom,0);ctx.scale(zoom,1);
  ctx.drawImage(g.bg,0,0);
  let coordsNow=g.to.map(([x,y],i)=>{
- let progress=i===g.sender?cap((t-.16)/.66,0,1):phase;
+ let progress=phase;
  return [lerp(g.from[i][0],x,progress),lerp(g.from[i][1],y,progress),i]
  });
  for(let [x,y,i] of coordsNow.sort((a,b)=>a[1]-b[1])){
  let dx=g.to[i][0]-g.from[i][0],dy=g.to[i][1]-g.from[i][1];
- let stride=Math.min(1,Math.hypot(dx,dy)/5)*Math.sin(phase*12.56+i)*Math.min(1,(1-phase)*6);
- miniature(ctx,x,y,Math.floor(i/11),i%11,stride,i===(t<.16?g.sender:t>=.82&&!g.restart?g.carrier:-1),dx===0?(i<11?1:-1):Math.sign(dx))
+ let stride=Math.min(1,Math.hypot(dx,dy)/5)*Math.sin((g.t+phase)*Math.PI*4+i*.65);
+ miniature(ctx,x,y,Math.floor(i/11),i%11,stride,i===g.carrier,dx===0?(i<11?1:-1):Math.sign(dx))
  }
- let f=cap((t-.16)/.66,0,1),u=f+(g.shot?.08:.32)*f*(1-f),[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
+ let u=phase,[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
  ctx.fillStyle='#0c291ba6';ctx.beginPath();ctx.ellipse(x,y+3,8,4,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y-5-Math.sin(Math.PI*u)*(g.shot?17:1.2));ctx.rotate(u*12);ctx.fillStyle='white';ctx.strokeStyle='#132944';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102137';ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
- // Árbitro: sprite neutro, acompanha a zona da bola sem interferir na simulação.
- let [rx,ry]=proj(g.ball[0]+(g.ball[0]<50?7:-7),g.ball[1]+9);
- ctx.save();ctx.translate(rx,ry-20);ctx.fillStyle='#f4c9a2';ctx.beginPath();ctx.arc(0,-17,5,0,7);ctx.fill();ctx.fillStyle='#f4f1dc';ctx.fillRect(-5,-12,10,12);ctx.fillStyle='#17283c';ctx.fillRect(-4,0,3,9);ctx.fillRect(1,0,3,9);if(g.cardDisplay){ctx.fillStyle=g.cardDisplay.includes('vermelho')?'#d52d3f':'#f5cf3b';ctx.fillRect(8,-35,9,13)}ctx.restore();if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}ctx.restore()
+ // Árbitro na mesma escala dos jogadores, com uniforme preto.
+ drawReferee(ctx,g.referee.x,g.referee.y,Math.sin((g.t+t)*Math.PI*4),g.cardDisplay);
+ if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}
+ ctx.restore()
 }
 function frame(now){
  const g=game;if(!playing)return;
  let dt=Math.min(70,Math.max(0,now-g.last));g.last=now;
+ if(!g.referee)g.referee={x:48,y:50};
+ const attackDir=(g.side===0?1:-1)*(g.t<=45?1:-1);
+ const targetX=cap((g.ball[0]+g.dest[0])*.5-attackDir*5,4,96);
+ const targetY=cap((g.ball[1]+g.dest[1])*.5+(g.ball[1]<50?7:-7),4,96);
+ const follow=1-Math.exp(-dt/620);
+ g.referee.x+=(targetX-g.referee.x)*follow;g.referee.y+=(targetY-g.referee.y)*follow;
  if(!g.paused&&!modal.open){
  g.elapsed+=dt*g.speed;
  if(!g.t||g.elapsed>=g.duration){announce(g);g.elapsed=0;tick();if(!playing)return}
- let t=g.elapsed/g.duration;if(t>=.82)announce(g);paint(g,g.reduced?1:t);
+ let t=g.elapsed/g.duration;if(t>=.96)announce(g);paint(g,g.reduced?1:t);
  let sec=Math.floor(t*60);$('minute').textContent=String(g.t-1).padStart(2,'0')+':'+String(sec).padStart(2,'0');
  }
  loop=requestAnimationFrame(frame)
