@@ -426,6 +426,7 @@ function paint(g,t){
  for(let [x,y,i] of coordsNow.sort((a,b)=>a[1]-b[1])){
  let dx=g.to[i][0]-g.from[i][0],dy=g.to[i][1]-g.from[i][1];
  let stride=Math.min(1,Math.hypot(dx,dy)/5)*Math.sin((g.t+phase)*Math.PI*4+i*.65);
+ if(g.freeKick&&g.freeKick.stage==='flight'&&g.freeKick.direct&&Math.floor(i/11)===g.freeKick.side&&i%11===g.freeKick.kicker)stride=2.1*Math.sin(phase*Math.PI);
  miniature(ctx,x,y,Math.floor(i/11),i%11,stride,i===g.carrier,dx===0?(i<11?1:-1):Math.sign(dx))
  }
  let u=phase,[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
@@ -496,10 +497,11 @@ function prepareFreeKick(g){
 }
 function executeFreeKick(g){
  const fk=g.freeKick;if(!fk)return;
+ fk.stage='flight';
  const s=fk.side,other=1-s,k=fk.kicker,player=g.names[s][k],spot=fk.spot,dir=fk.dir;
  const depth=dir===1?spot[0]:100-spot[0],goalkeeper=g.names[other][0];
  g.from=g.to.map(pt=>pt.slice());g.ball=spot.slice();g.shot=false;g.setPiece='FALTA';
- const direct=depth>67&&Math.abs(spot[1]-50)<29&&Math.random()<.62;
+ const direct=depth>67&&Math.abs(spot[1]-50)<29&&Math.random()<.62;fk.direct=direct;
  if(direct){
   g.shot=true;g.shots[s]++;
   const accuracy=cap(.22+(player.ovr-goalkeeper.ovr)*.009+(player.fit-75)*.002,.08,.48);
