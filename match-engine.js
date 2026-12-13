@@ -182,7 +182,8 @@
    state.setPiece={type,stage:'whistle',side:team,kicker:kicker.index,spot:spot.slice(),dir,
     offender:details&&details.offender||null,card:details&&details.card||null,fromPositions:copy(fromPositions||state.positions),
     outcome:null,receiver:null,toPositions:null,ballTo:spot.slice()};
-   const ev=eventData(team,type==='penalty'?'Pênalti':type==='corner'?'Escanteio':'Falta',
+   const eventTeam=details&&details.offender?1-team:team;
+   const ev=eventData(eventTeam,type==='penalty'?'Pênalti':type==='corner'?'Escanteio':'Falta',
     details&&details.msg|| (type==='penalty'?'Pênalti marcado.':type==='corner'?'Escanteio.':'Falta assinalada.'),details&&details.offender||players[team][state.carrier]);
    return makeAction(state.positions,state.positions,oldBall||spot,spot,type==='penalty'?900:800,ev);
   }
@@ -197,8 +198,8 @@
    const prior=state.cards[opponent][duel.index]||0;
    let card=null;
    const discipline=effectiveRating(duel.player)-effectiveRating(players[team][state.carrier]);
-   if(prior>=1&&random()<.22)card='Cartão vermelho';
-   else if(random()<clamp(.12+(5.8-duel.distance)*.045+discipline*.0015,.10,.34)){
+   if(prior>=1&&random()<.12)card='Cartão vermelho';
+   else if(!prior&&random()<clamp(.12+(5.8-duel.distance)*.045+discipline*.0015,.10,.34)){
     card='Cartão amarelo';state.cards[opponent][duel.index]=1;
    }
    if(card==='Cartão vermelho')state.redCards[opponent].push(duel.index);
