@@ -444,7 +444,7 @@ function tick(){
    const corner=Math.random()<.16,penalty=!corner&&depth>78&&Math.random()<.28;
    const cardRoll=Math.random();
    if(corner){kind='Escanteio';msg='Escanteio para '+a.name;tx=dir===1?94:6;ty=y<50?4:96;g.setPiece='ESCANTEIO'}
-   else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
+   else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name+' converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
    else{kind='Falta';msg='Falta em '+p.name;tx=cap(x+dir*5,7,93);ty=cap(y+rand(9)-4,7,93);g.setPiece='FALTA';}
    if(!penalty&&cardRoll<.10){kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);}
    else if(!penalty)g.events.unshift([g.t,msg]);
