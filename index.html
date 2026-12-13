@@ -438,7 +438,7 @@ function paint(g,t){
  }
  // Árbitro na mesma escala dos jogadores, com uniforme preto.
  drawReferee(ctx,g.referee.x,g.referee.y,Math.sin((g.t+t)*Math.PI*4),g.cardDisplay,!!(g.freeKick&&g.freeKick.stage==='whistle'));
- if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}
+ if(g.setPiece){const call=g.freeKick?(g.freeKick.stage==='whistle'?'JOGO PARADO · APITO DO ÁRBITRO':g.freeKick.stage==='setup'?'COBRADOR POSICIONA A BOLA':'COBRANÇA EM ANDAMENTO'):g.setPiece;ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(call,600,125)}
  ctx.restore()
 }
 function frame(now){
@@ -573,7 +573,7 @@ function tick(){
    else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name+' converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
    else{
     kind='Falta';msg='Falta em '+p.name;tx=x;ty=y;g.setPiece='FALTA';
-    g.freeKick={stage:'whistle',side:s,kicker:k,spot:[x,y],dir,offender:p,card:null};
+    g.freeKick={stage:'whistle',side:s,kicker:k,spot:[x,y],dir,offender:p,card:null};g.events.unshift([g.t,'Falta marcada em '+p.name]);
    }
    if(!penalty&&cardRoll<.10){
     kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);
@@ -620,7 +620,7 @@ function announce(g){
  if(!g.pending)return;let {actor,who,msg,kind}=g.pending;g.pending=null;
  $('score').textContent=g.score.join(' – ');
  $('play').innerHTML=portrait(actor,41,g.clubs[who])+'<div><small>'+g.t+'′ · '+g.clubs[who].name+' · '+kind+'</small><b>'+msg+'</b></div>';
- if(kind==='Falta')setFreeKickNotice('ÁRBITRO ASSINALA FALTA',msg,'whistle');
+ if(g.freeKick&&g.freeKick.stage==='whistle')setFreeKickNotice('ÁRBITRO INTERROMPE A JOGADA',msg+(g.freeKick.card?' · '+g.freeKick.card:''),'whistle');
  else if(kind==='Preparação')setFreeKickNotice('COBRANÇA DE FALTA',msg,'setup');
  else if(kind==='Cobrança')setFreeKickNotice('COBRANÇA!',msg,'kick');
  else if(kind==='Gol')$('celebrate').textContent='⚽ G O L • '+actor.name;
