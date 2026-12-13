@@ -421,7 +421,7 @@ function tick(){
  if(modal.open||game.paused)return;
  const g=game;if(g.t>=90){finish();return}
  if(g.t===45){g.restart=true;g.side=1;g.owner=9;g.halftime=true;g.events.unshift([45,'INTERVALO · As equipes trocaram de lado']);$('celebrate').textContent='INTERVALO · TROCA DE LADO';}
- let s=g.side,dir=s?-1:1,a=g.clubs[s],b=g.clubs[1-s],k=g.owner,p=xi(a)[k],B=xi(b);
+ let s=g.side,a=g.clubs[s],b=g.clubs[1-s],k=g.owner,p=xi(a)[k],B=xi(b);
  g.names=g.clubs.map(xi);g.t++;g.pos[s]++;
  g.from=g.to;g.ball=g.dest;g.sender=s*11+k;
  let [x,y]=g.ball,dir=(s?-1:1)*(g.t<=45?1:-1),depth=dir===1?x:100-x,plan=s?0:g.plan-1;
