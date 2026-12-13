@@ -551,5 +551,33 @@ state=create(data,reset?40+rand(20):51)
 }
 go(0);badges()
 }catch(err){console.error(err);app.innerHTML='<div class="card stack">Não foi possível carregar os clubes.<button class="primary" onclick="start(true)">Recarregar dados</button></div>'}}
+
+/* Gestão local v1: extensão independente do motor de partidas. */
+function management(){
+ const m=state.management||(state.management={version:1,clubs:{},coach:{},calendar:{},training:[],ledger:[],negotiations:[]});
+ return m;
+}
+function clubManagement(){const m=management();return m.clubs[me().i]||(m.clubs[me().i]={captain:null,penalty:null,freeKick:null,corner:null,goal:'Conquistar o acesso',facilities:{training:1,medical:1,youth:1}})}
+function managementHub(){pop('Gestão esportiva',[
+ ['Departamento médico','Disponibilidade e recuperação','medicalHub()'],
+ ['Capitão e cobradores','Responsabilidades da escalação','rolesHub()'],
+ ['Treinamento diário','Planejamento e registro','trainingHub()'],
+ ['Diretoria e estrutura','Metas e investimentos','boardHub()'],
+ ['Calendário','Próximos compromissos','calendarHub()'],
+ ['Movimentações financeiras','Registro de investimentos','ledgerHub()']
+ ].map(([t,d,f])=>task(19,t,d,f)).join(''))}
+function medicalHub(){pop('Departamento médico',squad().map(p=>'<div class="item">'+playerCard(p)+'<span>'+ (p.out?'Retorno em '+p.out+' rodada(s)':p.fit<70?'Fadiga elevada':'Disponível')+'</span></div>').join(''))}
+function rolesHub(){let c=clubManagement();pop('Capitão e cobradores',['captain','penalty','freeKick','corner'].map((k,i)=>'<label>'+['Capitão','Pênaltis','Faltas','Escanteios'][i]+'<select onchange="clubManagement().'+k+'=Number(this.value)||null;save()"><option value="">Não definido</option>'+xi(me()).map(p=>'<option value="'+p.id+'" '+(c[k]===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>').join('')+'<small>Preferências salvas localmente; aplicação em campo reservada ao motor futuro.</small>')}
+function trainingHub(){let m=management();pop('Planejamento de treino','<p>Uma sessão por dia. O foco registrado será utilizado pelo futuro motor.</p>'+ (state.trained===day()?'<b>Sessão de hoje concluída.</b>':'<select id="trainingFocus">'+['Recuperação','Preparação física','Finalização','Defesa','Posse de bola','Bola parada','Tático'].map(x=>'<option>'+x+'</option>').join('')+'</select><button class="primary" onclick="recordTraining()">Registrar sessão</button>')+m.training.filter(x=>x.club===me().i).slice(-7).reverse().map(x=>'<div class="lined">'+esc(x.focus)+'<small>'+esc(x.date)+'</small></div>').join(''))}
+function recordTraining(){if(state.trained===day())return;let focus=$('trainingFocus').value;management().training.push({club:me().i,date:day(),focus});state.trained=day();if(focus==='Recuperação')squad().forEach(p=>p.fit=cap(p.fit+12));save();trainingHub()}
+function boardHub(){let c=clubManagement();pop('Diretoria e estrutura','<label>Objetivo da temporada<select onchange="clubManagement().goal=this.value;save()">'+['Conquistar o acesso','Permanecer na divisão','Desenvolver a base'].map(x=>'<option '+(c.goal===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+Object.keys(c.facilities).map((k,i)=>'<div class="item"><span>'+['Centro de treinamento','Departamento médico','Categorias de base'][i]+'<small>Nível '+c.facilities[k]+'</small></span><button class="soft" onclick="upgradeFacility(\''+k+'\')" '+(c.facilities[k]>=5?'disabled':'')+'>Melhorar · '+money(c.facilities[k]*250)+'</button></div>').join('')+'<small>Investimentos descontados do caixa fictício do clube. Benefícios esportivos serão integrados depois.</small>')}
+function upgradeFacility(k){let c=clubManagement(),n=c.facilities[k];if(!n||n>=5||me().cash<n*250)return toast('Investimento indisponível');me().cash-=n*250;c.facilities[k]++;management().ledger.push({club:me().i,date:day(),description:'Infraestrutura: '+k,value:-n*250});save();boardHub()}
+function ledgerHub(){pop('Movimentações financeiras','<div class="balance">Saldo atual<h2>'+money(me().cash)+'</h2></div>'+management().ledger.filter(x=>x.club===me().i).slice().reverse().map(x=>'<div class="lined">'+esc(x.description)+'<b>'+money(x.value)+'</b></div>').join('')+'<small>Registro dos novos investimentos; não inclui transações anteriores.</small>')}
+function calendarHub(){let m=management(),key=state.season+'-'+state.round;pop('Calendário local','<div class="lined">Rodada '+state.round+'<b>'+esc(rival().name)+'</b></div><label>Data e horário planejados<input type="datetime-local" id="fixtureDate"></label><button class="primary" onclick="management().calendar[\''+key+'\']=$(&quot;fixtureDate&quot;).value;save();toast(&quot;Agenda salva&quot;)">Salvar agenda</button><small>Agendamento informativo nesta fase local.</small>');$('fixtureDate').value=m.calendar[key]||''}
+const originalClubHub=clubHub;
+clubHub=function(){return originalClubHub()+'<div class="card stack"><h2>Gestão esportiva</h2><button class="primary full" onclick="managementHub()">Abrir central de gestão</button></div>'};
+const originalMore=more;
+more=function(){return originalMore()+'<div class="card">'+task(19,'Gestão esportiva','Diretoria, médico, calendário e infraestrutura','managementHub()')+'</div>'};
+
 if(!online)start()
 </script></body></html>
