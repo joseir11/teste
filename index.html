@@ -365,22 +365,22 @@ function miniature(ctx,x,y,j,i,step,selected,dir){
  ctx.restore()
 }
 function paint(g,t){
- let phase=cap(t/.82,0,1);let ctx=g.ctx,lerp=(a,b,u)=>a+(b-a)*u;
+ let phase=cap(t,0,1);let ctx=g.ctx,lerp=(a,b,u)=>a+(b-a)*u;
  ctx.save();
  let zoom=typeof innerWidth==="number"&&innerWidth<760&&!document.querySelector(".match.wide")?1.42:1;
  let track=cap((g.ball[0]+(g.dest[0]-g.ball[0])*phase-50)*10+600,600/zoom,1200-600/zoom);
  ctx.translate(600-track*zoom,0);ctx.scale(zoom,1);
  ctx.drawImage(g.bg,0,0);
  let coordsNow=g.to.map(([x,y],i)=>{
- let progress=i===g.sender?cap((t-.16)/.66,0,1):phase;
+ let progress=phase;
  return [lerp(g.from[i][0],x,progress),lerp(g.from[i][1],y,progress),i]
  });
  for(let [x,y,i] of coordsNow.sort((a,b)=>a[1]-b[1])){
  let dx=g.to[i][0]-g.from[i][0],dy=g.to[i][1]-g.from[i][1];
- let stride=Math.min(1,Math.hypot(dx,dy)/5)*Math.sin(phase*12.56+i)*Math.min(1,(1-phase)*6);
- miniature(ctx,x,y,Math.floor(i/11),i%11,stride,i===(t<.16?g.sender:t>=.82&&!g.restart?g.carrier:-1),dx===0?(i<11?1:-1):Math.sign(dx))
+ let stride=Math.min(1,Math.hypot(dx,dy)/5)*Math.sin((g.motionTime||0)*.012+i);
+ miniature(ctx,x,y,Math.floor(i/11),i%11,stride,i===(t<.5?g.sender:!g.restart?g.carrier:-1),dx===0?(i<11?1:-1):Math.sign(dx))
  }
- let f=cap((t-.16)/.66,0,1),u=f+(g.shot?.08:.32)*f*(1-f),[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
+ let f=phase,u=f+(g.shot?.08:.32)*f*(1-f),[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
  ctx.fillStyle='#0c291ba6';ctx.beginPath();ctx.ellipse(x,y+3,8,4,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y-5-Math.sin(Math.PI*u)*(g.shot?17:1.2));ctx.rotate(u*12);ctx.fillStyle='white';ctx.strokeStyle='#132944';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102137';ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();ctx.restore()
 }
@@ -388,9 +388,11 @@ function frame(now){
  const g=game;if(!playing)return;
  let dt=Math.min(70,Math.max(0,now-g.last));g.last=now;
  if(!g.paused&&!modal.open){
+ g.motionTime=(g.motionTime||0)+dt*g.speed;
  g.elapsed+=dt*g.speed;
- if(!g.t||g.elapsed>=g.duration){announce(g);g.elapsed=0;tick();if(!playing)return}
- let t=g.elapsed/g.duration;if(t>=.82)announce(g);paint(g,g.reduced?1:t);
+ if(!g.t){g.elapsed=0;tick();if(!playing)return}
+ while(g.elapsed>=g.duration){g.elapsed-=g.duration;announce(g);tick();if(!playing)return}
+ let t=g.elapsed/g.duration;paint(g,g.reduced?1:t);
  let sec=Math.floor(t*60);$('minute').textContent=String(g.t-1).padStart(2,'0')+':'+String(sec).padStart(2,'0');
  }
  loop=requestAnimationFrame(frame)
