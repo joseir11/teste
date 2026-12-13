@@ -245,6 +245,7 @@
    state.possessionTeam=1-team;state.carrier=0;
    const goalKick=[direction(1-team,state.minute)===1?5:95,50];
    const toKick=allBase(state.minute);
+   for(let i=0;i<22;i++)if(i%11!==0)toKick[i]=moveLimited(from[i],toKick[i],12);
    log('Finalização de '+shooter.name+' para fora. Tiro de meta.');
    return makeAction(from,toKick,ball,target,1250,eventData(1-team,'Tiro de meta','Tiro de meta para '+clubs[1-team].name+'.',keeper),{shot:true});
   }
