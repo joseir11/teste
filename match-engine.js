@@ -110,6 +110,9 @@
     const idx=attack*11+carrierIndex;
     all[idx]=[clamp(ball[0]-dir*1.5,4,96),clamp(ball[1],5,95)];
    }
+   // Players travel between tactical positions instead of snapping to a new line.
+   for(let i=0;i<22;i++)if(i%11!==0)all[i]=moveLimited(state.positions[i]||all[i],all[i],8.5);
+   all[0]=base[0][0];all[11]=base[1][0];
    return all;
   }
   function nearestOpponent(team,point,excludeKeeper){
@@ -259,16 +262,19 @@
    let action='carry';
    if(shotScore>Math.max(passScore,carryScore)+1.5)action='shot';
    else if(receiver&&passScore>carryScore+1.2)action='pass';
-   if(duel&&action!=='shot'){
-    const foulProbability=clamp(.035+(5.8-duel.distance)*.045+(rating(duel.player)-rating(p))*.0015,.025,.17);
+   if(duel){
+    // Contact is checked before a shot, so a real challenge inside the area can become a penalty.
+    const foulProbability=clamp(.045+(5.8-duel.distance)*.055+(rating(duel.player)-rating(p))*.0018,.03,.19);
     if(random()<foulProbability)return startFoul(team,duel,ball);
-    const tackleProbability=clamp(.20+(5.8-duel.distance)*.075+(rating(duel.player)-rating(p))*.003,.14,.62);
-    if(random()<tackleProbability){
-     state.tackles[op]++;state.possessionTeam=op;state.carrier=duel.index;
-     const tackleBall=[(ball[0]+duel.pos[0])*.5,(ball[1]+duel.pos[1])*.5];
-     const to=targetPositions(op,tackleBall,duel.index,minute);to[op*11+duel.index]=[tackleBall[0]-direction(op,minute)*1.5,tackleBall[1]];
-     log(duel.player.name+' desarma '+p.name+'.');
-     return makeAction(from,to,ball,tackleBall,920,eventData(op,'Desarme',duel.player.name+' recupera a bola.',duel.player));
+    if(action!=='shot'){
+     const tackleProbability=clamp(.20+(5.8-duel.distance)*.075+(rating(duel.player)-rating(p))*.003,.14,.62);
+     if(random()<tackleProbability){
+      state.tackles[op]++;state.possessionTeam=op;state.carrier=duel.index;
+      const tackleBall=[(ball[0]+duel.pos[0])*.5,(ball[1]+duel.pos[1])*.5];
+      const to=targetPositions(op,tackleBall,duel.index,minute);to[op*11+duel.index]=[tackleBall[0]-direction(op,minute)*1.5,tackleBall[1]];
+      log(duel.player.name+' desarma '+p.name+'.');
+      return makeAction(from,to,ball,tackleBall,920,eventData(op,'Desarme',duel.player.name+' recupera a bola.',duel.player));
+     }
     }
    }
    if(action==='shot')return resolveShot(team,p,ball,depth,pressure,from,targets);
