@@ -58,6 +58,7 @@
    });
   }
   function allBase(minute){return [0,1].flatMap(t=>linePositions(t,minute))}
+  function effectiveRating(p){for(let team=0;team<2;team++){const index=players[team].indexOf(p);if(index>=0)return Math.max(38,effectiveRating(p)-state.fatigue[team][index]*.52)}return effectiveRating(p)}
   function active(team,index){return !state.redCards[team].includes(index)}
   function tacticFor(team){
    if(team===0)return plan[0];
@@ -141,7 +142,7 @@
      if(gap<5.8)laneRisk=Math.max(laneRisk,5.8-gap);
     }
     const role=p.role==='ATA'&&advance>4?8:p.role==='MEI'?6:p.role==='LAT'?2:0;
-    const score=advance*.58+Math.min(open,24)*.56+role+rating(p)*.08-d*.31-laneRisk*2.8;
+    const score=advance*.58+Math.min(open,24)*.56+role+effectiveRating(p)*.08-d*.31-laneRisk*2.8;
     if(!best||score>best.score)best={index:i,player:p,target,score,distance:d,open,laneRisk};
    }
    return best;
@@ -152,7 +153,7 @@
    if(state.events.length>120)state.events.length=120;
   }
   function makeAction(from,to,ballFrom,ballTo,duration,event,extras){
-   state.positions=copy(to);state.ball=ballTo.slice();
+   updateFatigue(from,to);state.positions=copy(to);state.ball=ballTo.slice();
    const result={
     minute:state.minute,from:copy(from),to:copy(to),ballFrom:ballFrom.slice(),ballTo:ballTo.slice(),
     duration:duration||1100,team:state.possessionTeam,carrier:state.carrier,
@@ -170,7 +171,7 @@
    let best={index:1,player:players[team][1],score:-1};
    for(let i=1;i<11;i++){
     if(!active(team,i))continue;
-    const p=players[team][i],score=rating(p)+roleValue(p,'finish')*.75+(p.role==='MEI'?3:0);
+    const p=players[team][i],score=effectiveRating(p)+roleValue(p,'finish')*.75+(p.role==='MEI'?3:0);
     if(score>best.score)best={index:i,player:p,score};
    }
    return best;
@@ -186,7 +187,7 @@
    return makeAction(state.positions,state.positions,oldBall||spot,spot,type==='penalty'?900:800,ev);
   }
   function startFoul(team,duel,ball){
-   const opponent=1-team,penalty=attackDepth(team,ball)>86&&ball[1]>28&&ball[1]<72;
+   const opponent=1-team,penalty=attackDepth(team,ball)>83&&ball[1]>24&&ball[1]<76;
    const dir=direction(team,state.minute);
    const spot=penalty?[dir===1?88:12,50]:[
     clamp((ball[0]+duel.pos[0])*.5,4,96),
@@ -195,7 +196,7 @@
    const severity=duel.distance<3.5;
    const prior=state.cards[opponent][duel.index]||0;
    let card=null;
-   const discipline=rating(duel.player)-rating(players[team][state.carrier]);
+   const discipline=effectiveRating(duel.player)-effectiveRating(players[team][state.carrier]);
    if(prior>=1&&random()<.28)card='Cartão vermelho';
    else if(severity&&random()<clamp(.06+discipline*.002,.04,.15)){
     card='Cartão amarelo';state.cards[opponent][duel.index]=1;
@@ -206,15 +207,15 @@
    return startSetPiece(penalty?'penalty':'free-kick',team,spot,{offender:duel.player,card,
     msg:penalty?'Pênalti por falta de '+duel.player.name+'.':'Falta de '+duel.player.name+' em '+players[team][state.carrier].name+'.'},state.positions,ball);
   }
-  function updateFatigue(team,from,to){
-   for(let i=0;i<11;i++){
+  function updateFatigue(from,to){
+   for(let team=0;team<2;team++)for(let i=0;i<11;i++){
     const idx=team*11+i,travel=dist(from[idx],to[idx]);
-    state.fatigue[team][i]=clamp(state.fatigue[team][i]+travel*.025,0,22);
+    state.fatigue[team][i]=clamp(state.fatigue[team][i]+travel*.018,0,22);
    }
   }
   function resolveShot(team,shooter,ball,depth,pressure,from,to){
    state.shots[team]++;
-   const keeper=players[1-team][0],finishing=rating(shooter)+roleValue(shooter,'finish'),keeping=rating(keeper)+roleValue(keeper,'defend')+7;
+   const keeper=players[1-team][0],finishing=effectiveRating(shooter)+roleValue(shooter,'finish'),keeping=effectiveRating(keeper)+roleValue(keeper,'defend')+7;
    const angle=Math.abs(ball[1]-50),planBonus=(tacticFor(team)-1)*.025;
    const probability=clamp(.18+(depth-68)*.010+(finishing-keeping)*.004+planBonus-pressure*.012-angle*.0028,.035,.56);
    const goal=random()<probability;
@@ -252,9 +253,9 @@
    const closest=nearestOpponent(team,ball,true),pressure=closest?closest.distance:30;
    // A foul only exists when a real opponent is close enough to challenge the ball carrier.
    const duel=closest&&closest.distance<=5.8?closest:null;
-   const shotScore=depth>65?((depth-65)*.83)+(p.role==='ATA'?10:p.role==='MEI'?4:0)+rating(p)*.055-Math.abs(ball[1]-50)*.19-pressure*.8+(tacticFor(team)-1)*2:-100;
+   const shotScore=depth>65?((depth-65)*.83)+(p.role==='ATA'?10:p.role==='MEI'?4:0)+effectiveRating(p)*.055-Math.abs(ball[1]-50)*.19-pressure*.8+(tacticFor(team)-1)*2:-100;
    const receiver=chooseReceiver(team,carrier,targets,ball,dir);
-   const passScore=receiver?receiver.score+rating(p)*.04:-100;
+   const passScore=receiver?receiver.score+effectiveRating(p)*.04:-100;
    const lanePoint=[ball[0]+dir*5,ball[1]];
    let lane=32;
    for(let i=1;i<11;i++)if(active(op,i))lane=Math.min(lane,dist(state.positions[op*11+i],lanePoint));
@@ -264,10 +265,10 @@
    else if(receiver&&passScore>carryScore+1.2)action='pass';
    if(duel){
     // Contact is checked before a shot, so a real challenge inside the area can become a penalty.
-    const foulProbability=clamp(.045+(5.8-duel.distance)*.055+(rating(duel.player)-rating(p))*.0018,.03,.19);
+    const foulProbability=clamp(.045+(5.8-duel.distance)*.055+(effectiveRating(duel.player)-effectiveRating(p))*.0018,.03,.19);
     if(random()<foulProbability)return startFoul(team,duel,ball);
     if(action!=='shot'){
-     const tackleProbability=clamp(.20+(5.8-duel.distance)*.075+(rating(duel.player)-rating(p))*.003,.14,.62);
+     const tackleProbability=clamp(.20+(5.8-duel.distance)*.075+(effectiveRating(duel.player)-effectiveRating(p))*.003,.14,.62);
      if(random()<tackleProbability){
       state.tackles[op]++;state.possessionTeam=op;state.carrier=duel.index;
       const tackleBall=[(ball[0]+duel.pos[0])*.5,(ball[1]+duel.pos[1])*.5];
@@ -279,7 +280,7 @@
    }
    if(action==='shot')return resolveShot(team,p,ball,depth,pressure,from,targets);
    if(action==='pass'&&receiver){
-    const d=receiver.distance,accuracy=clamp(.83+(rating(p)-70)*.004+(rating(receiver.player)-70)*.002-d*.0035-receiver.laneRisk*.055,.49,.96);
+    const d=receiver.distance,accuracy=clamp(.83+(effectiveRating(p)-70)*.004+(effectiveRating(receiver.player)-70)*.002-d*.0035-receiver.laneRisk*.055,.49,.96);
     if(random()<accuracy){
      const to=targets;to[team*11+receiver.index]=[receiver.target[0]-dir*1.2,receiver.target[1]];
      state.possessionTeam=team;state.carrier=receiver.index;state.passes[team]++;
@@ -299,7 +300,7 @@
    // Carry into space. The ball carrier advances while support and defensive lines keep their shape.
    let lateral=0;
    if(closest)lateral=ball[1]<closest.pos[1]?-1.8:1.8;
-   const advance=clamp(2.4+(rating(p)-65)*.045+random()*1.3,2.1,4.6);
+   const advance=clamp(2.4+(effectiveRating(p)-65)*.045+random()*1.3,2.1,4.6);
    const nextBall=[clamp(ball[0]+dir*advance,3,97),clamp(ball[1]+lateral+(50-ball[1])*.035,4,96)];
    const to=targets;to[team*11+carrier]=[nextBall[0]-dir*1.4,nextBall[1]];
    state.possessionTeam=team;state.carrier=carrier;
@@ -311,7 +312,7 @@
    for(let i=7;i<11;i++){
     if(!active(team,i))continue;
     const p=players[team][i],pos=targets[team*11+i],d=dist(pos,spot);
-    const score=rating(p)+roleValue(p,'header')*2-d*.28+(p.role==='ATA'?9:0);
+    const score=effectiveRating(p)+roleValue(p,'header')*2-d*.28+(p.role==='ATA'?9:0);
     if(!best||score>best.score)best={index:i,player:p,pos,score};
    }
    return best||{index:9,player:players[team][9],pos:targets[team*11+9],score:0};
@@ -334,7 +335,7 @@
     state.halfTime=true;state.possessionTeam=1;state.carrier=6;state.pendingRestart=1;state.ball=[50,50];
     const from=copy(state.positions),to=allBase(46);to[17]=[51.6,50];
     state.positions=copy(to);log('INTERVALO. As equipes trocaram de lado.');
-    return makeAction(from,to,[50,50],[50,50],2100,eventData(1,'Intervalo','Intervalo. Os times trocaram de lado e mudaram a direção do ataque.',players[1][6]));
+    return makeAction(from,to,[50,50],[50,50],3200,eventData(1,'Intervalo','Intervalo. Os times trocaram de lado e mudaram a direção do ataque.',players[1][6]));
    }
    state.minute++;
    if(state.pendingRestart!==null){
@@ -386,7 +387,7 @@
    const team=sp.side,op=1-team,dir=sp.dir,k=sp.kicker,p=players[team][k],from=copy(state.positions),to=copy(state.positions),spot=sp.spot.slice();
    sp.stage='flight';let ballTo,kind,msg,outcome,shot=false,actor=p,actorTeam=team,duration=1450;
    if(sp.type==='penalty'){
-    const keeper=players[op][0],prob=clamp(.71+(rating(p)-rating(keeper))*.006+roleValue(p,'finish')*.002,.56,.88);
+    const keeper=players[op][0],prob=clamp(.71+(effectiveRating(p)-effectiveRating(keeper))*.006+roleValue(p,'finish')*.002,.56,.88);
     const goal=random()<prob;ballTo=[dir===1?99:1,clamp(50+(random()-.5)*13,43,57)];shot=true;
     if(goal){state.score[team]++;state.pendingRestart=op;kind='Gol';msg='GOL DE PÊNALTI! '+p.name+' converte a cobrança.';outcome='goal';log(msg,p,team)}
     else{state.saves[op]++;state.possessionTeam=op;state.carrier=0;kind='Defesa';msg=players[op][0].name+' defende o pênalti de '+p.name+'.';outcome='save';actor=players[op][0];actorTeam=op;log(msg)}
@@ -394,7 +395,7 @@
    }else if(sp.type==='corner'){
     const receiver=chooseCornerReceiver(team,to,spot),keeper=players[op][0];
     ballTo=[clamp(receiver.pos[0],5,95),clamp(receiver.pos[1],8,92)];
-    const header=clamp(.34+(rating(receiver.player)+roleValue(receiver.player,'header')-rating(keeper))*.006,.15,.65);
+    const header=clamp(.34+(effectiveRating(receiver.player)+roleValue(receiver.player,'header')-effectiveRating(keeper))*.006,.15,.65);
     const goal=random()<header*.30;
     if(goal){state.score[team]++;state.pendingRestart=op;kind='Gol';msg='GOL DE CABEÇA! '+receiver.player.name+' aproveita o escanteio.';outcome='goal';actor=receiver.player;log(msg,receiver.player,team)}
     else{state.possessionTeam=op;state.carrier=0;kind='Escanteio cobrado';msg=p.name+' cobra o escanteio. A defesa afasta a bola.';outcome='clearance';log(msg)}
@@ -403,7 +404,7 @@
     const depth=dir===1?spot[0]:100-spot[0],central=Math.abs(50-spot[1])<27;
     const direct=depth>62&&central&&random()<.55;
     if(direct){
-     const keeper=players[op][0],prob=clamp(.16+(depth-62)*.009+(rating(p)+roleValue(p,'finish')-rating(keeper))*.004,.06,.43);
+     const keeper=players[op][0],prob=clamp(.16+(depth-62)*.009+(effectiveRating(p)+roleValue(p,'finish')-effectiveRating(keeper))*.004,.06,.43);
      const goal=random()<prob;ballTo=[dir===1?99:1,clamp(50+(spot[1]-50)*.2+(random()-.5)*12,41,59)];shot=true;
      if(goal){state.score[team]++;state.pendingRestart=op;kind='Gol';msg='GOL DE FALTA! '+p.name+ ' acerta a cobrança.';outcome='goal';log(msg,p,team)}
      else{state.saves[op]++;state.possessionTeam=op;state.carrier=0;kind='Defesa';msg=players[op][0].name+' defende a cobrança de falta.';outcome='save';actor=players[op][0];actorTeam=op;log(msg)}
