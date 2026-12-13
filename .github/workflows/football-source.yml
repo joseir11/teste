@@ -1,0 +1,30 @@
+name: Football source audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/football-source.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve source metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p audit
+          gh api repos/BrazilianFootball/Data > audit/repository.json
+          branch=$(jq -r .default_branch audit/repository.json)
+          gh api "repos/BrazilianFootball/Data/git/trees/$branch?recursive=1" > audit/tree.json
+          jq -r '.tree[] | select(.type=="blob") | .path' audit/tree.json > audit/files.txt
+          jq '{full_name,license,updated_at,default_branch}' audit/repository.json
+          head -80 audit/files.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: football-source-audit
+          path: audit/
