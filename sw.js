@@ -1,4 +1,4 @@
-const cacheName='farofa-season-20261213-5';
+const cacheName='farofa-season-20261213-6';
 const assets=['./','./assets/season.css?v=3','./manifest.webmanifest','./fm192.png','./fm512.png',...['coach','deal','draw','faces','manager','stands','training','trophy'].map(n=>'./media/'+n+'.webp')];
 const urls=new Set(assets.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
