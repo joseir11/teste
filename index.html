@@ -420,14 +420,14 @@ function frame(now){
 function tick(){
  if(modal.open||game.paused)return;
  const g=game;if(g.t>=90){finish();return}
- if(g.t===45){g.restart=true;g.side=1;g.owner=9;g.halftime=true;g.events.unshift([45,'INTERVALO · As equipes trocaram de lado']);}
+ if(g.t===45){g.restart=true;g.side=1;g.owner=9;g.halftime=true;g.events.unshift([45,'INTERVALO · As equipes trocaram de lado']);$('celebrate').textContent='INTERVALO · TROCA DE LADO';}
  let s=g.side,dir=s?-1:1,a=g.clubs[s],b=g.clubs[1-s],k=g.owner,p=xi(a)[k],B=xi(b);
  g.names=g.clubs.map(xi);g.t++;g.pos[s]++;
  g.from=g.to;g.ball=g.dest;g.sender=s*11+k;
  let [x,y]=g.ball,dir=(s?-1:1)*(g.t<=45?1:-1),depth=dir===1?x:100-x,plan=s?0:g.plan-1;
  const quality=q=>q.ovr*(.7+.003*q.fit);
  const strength=(power(a)-power(b))*.56+(a.mood-b.mood)*.06+(quality(p)-quality(B[2]))*.32;
- let msg,actor=p,who=s,kind='Passe',tx,ty;g.setPiece='';
+ let msg,actor=p,who=s,kind='Passe',tx,ty;g.setPiece='';g.cardDisplay='';
  g.shot=!g.restart&&k>0&&Math.hypot(100-depth,(50-y)*.65)<26&&Math.random()<.65+.08*plan;
  if(g.restart){
    g.restart=false;g.owner=9;tx=ty=50;actor=xi(a)[9];msg='Bola no centro';kind='Reinício';
