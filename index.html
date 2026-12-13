@@ -556,7 +556,7 @@ function executeFreeKick(g){
   fk.outcome='pass';fk.receiver=receiver.i;g.carrier=s*11+receiver.i;g.shot=true;
   g.pending={actor:player,who:s,msg:player.name+' cobra a falta e levanta a bola para '+g.names[s][receiver.i].name+'.',kind:'Cobrança'};
   g.events.unshift([g.t,'Falta cobrada por '+player.name+' para '+g.names[s][receiver.i].name]);
-  g.duration=1050;g.elapsed=0;
+  g.duration=1400;g.elapsed=0;
   setFreeKickNotice('FALTA COBRADA',player.name+' coloca a bola em jogo.','kick');
  }
 }
@@ -564,6 +564,7 @@ function completeFreeKick(g){
  const fk=g.freeKick;if(!fk)return;
  g.ball=g.dest.slice();g.from=g.to.map(pt=>pt.slice());
  g.freeKick=null;g.setPiece='';g.cardDisplay='';
+ if(fk.outcome!=='goal'&&$('celebrate'))$('celebrate').innerHTML='';
  if(fk.outcome==='goal'){g.shot=false;g.restart=true}
  else if(fk.outcome==='save'){g.shot=false;g.restart=false}
  else if(fk.outcome==='pass'){g.shot=false;g.restart=false}
@@ -598,7 +599,14 @@ function tick(){
    else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name+' converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
    else{
     kind='Falta';msg='Falta em '+p.name;tx=x;ty=y;g.setPiece='FALTA';
-    g.freeKick={stage:'whistle',side:s,kicker:k,spot:[x,y],dir,offender:p,card:null};g.events.unshift([g.t,'Falta marcada em '+p.name]);
+    const takers=xi(a).map((player,index)=>({player,index})).filter(v=>v.index>0&&v.index!==k);
+    takers.sort((u,v)=>{
+     const score=q=>q.player.ovr+(q.player.role==='ATA'?18:q.player.role==='MEI'?14:q.player.role==='LAT'?5:0);
+     return score(v)-score(u);
+    });
+    const taker=takers[0]||{player:p,index:k};
+    g.freeKick={stage:'whistle',side:s,kicker:taker.index,spot:[x,y],dir,offender:p,taker:taker.player,card:null};
+    g.events.unshift([g.t,'Falta marcada em '+p.name]);
    }
    if(!penalty&&cardRoll<.10){
     kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);
