@@ -1,0 +1,87 @@
+/* Farofa Manager · identidade esportiva */
+:root{--ink:#10233d;--slate:#566c87;--line:#e4ebf5;--paper:#f1f5fa;--ocean:#0068dd;--deep:#052750;--lift:0 5px 17px #0b32640c,0 1px 3px #0d294009}
+body:not(.playing){background:#e9eff7;color:var(--ink);--blue:#0369d9;--edge:var(--line);--muted:var(--slate);-webkit-font-smoothing:antialiased;max-height:none;margin:0}
+body:not(.playing) #app.shell{background:linear-gradient(145deg,#163e6c 0,#072852 60%,#061d3e) 0 0/100% 210px no-repeat,var(--paper);max-width:1360px;border-radius:0;box-shadow:none;scroll-padding:24px}
+body:not(.playing) nav#nav:not([hidden]){max-width:660px;border-radius:22px 22px 0 0;background:#fffffff7;box-shadow:0 -5px 23px #0a274a0e;border:1px solid #e4eaf4;backdrop-filter:blur(14px)}
+body:not(.playing) #nav button{font-weight:700;color:#435a74;font-size:11px;position:relative;gap:5px}
+body:not(.playing) #nav .active:before{content:"";position:absolute;top:-7px;width:28px;left:calc(50% - 14px);height:3px;background:var(--ocean);border-radius:0 0 6px 6px}
+body:not(.playing) #nav button.active{color:var(--ocean)}
+body:not(.playing) #nav svg{width:22px;height:22px;stroke-width:1.9}
+body:not(.playing) #nav button:active,button:active{filter:brightness(.96);transition:transform .14s}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #2197ff;outline-offset:3px}
+.screen{padding:env(safe-area-inset-top) 13px calc(var(--dock) + 22px);background:linear-gradient(180deg,transparent 80px,#e5edf8 214px,var(--paper) 420px);width:100%;margin:auto;grid-template-columns:minmax(0,1fr);gap:13px;animation:unfold .26s ease-out}
+.screen h1,.screen h2,dialog h2{letter-spacing:-.62px;font-weight:800;line-height:1.25}
+.screen h2,dialog h2{font-size:17px}
+.screen .card,dialog{background:white;box-shadow:var(--lift);border:1px solid #edf1f6;border-radius:18px;padding:16px;min-width:0}
+.screen .card .item:last-child{border-bottom:0}
+.screen .item,.lined{gap:12px;font-size:13px;line-height:1.38;min-width:0;overflow-wrap:anywhere;padding:13px 0}
+.item .flex,.item span,.lined span{min-width:0}.item b,.lined b{flex:none}
+.screen small,dialog small{letter-spacing:0;font-size:12px;line-height:1.4}
+.screen .bar{min-height:66px}.bar h1{font-size:19px}
+.screen button,.screen a,.screen input,.screen select,dialog button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:box-shadow .2s,background-color .2s,transform .15s}
+.screen0{height:auto;min-height:100%;display:grid;align-content:start;gap:15px;padding:calc(env(safe-area-inset-top) + 13px) 16px calc(var(--dock) + 25px);background:radial-gradient(ellipse 70% 160px at 100% 0,#287cc15c,transparent),linear-gradient(#082a53,#052043 207px,#d8e5f3 355px,var(--paper) 520px);grid-template-rows:auto auto auto}
+.greeting,.identity,.orb,.clubline,.topmatch,.topmatch button,.matchinfo button,.kickoff,.pressline,.recent{display:flex;align-items:center}
+.greeting{height:57px;gap:10px;color:white;padding:0 2px}.identity{flex:1;min-width:0;text-align:left;gap:13px}.identity .avatar{height:45px;width:45px;flex:none;border:2px solid #fff9;box-shadow:0 0 0 3px #fff1}.identity>span:last-child{min-width:0}.identity b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;letter-spacing:-.5px}
+.identity small,.pressline small{font-size:10px;font-weight:800;letter-spacing:1.45px;color:#a3ccff;margin:0 0 3px}
+.orb{flex:none;position:relative;border-radius:50%;color:#fff;width:38px;height:38px;justify-content:center;background:#ffffff12;border:1px solid #ffffff21}
+.orb sup{position:absolute;right:-2px;top:-3px;border-radius:12px;background:#f04055;color:white;font-weight:800;line-height:16px;min-width:16px;font-size:10px}
+.core,.sidefeed{display:grid;align-content:start;gap:14px;min-width:0}
+.clubline,.compactstats,.quickrow button,.pressline{background:white;border:1px solid #fff;border-radius:16px;box-shadow:var(--lift);text-align:left}
+.clubline{padding:11px 14px;gap:12px;background:linear-gradient(110deg,#fff,#eaf2fc);color:var(--ink)}
+.clubline>span:nth-child(2){flex:1;font-size:17px;letter-spacing:-.5px}
+.clubline small{font-size:12px;font-weight:600;margin-top:2px}
+.standing{font-size:11px;text-align:center;color:#0057b6;background:#dceaff;border-radius:8px;padding:6px 9px}
+.matchcard{border-radius:22px;overflow:hidden;box-shadow:0 5px 24px #072b5c24,0 -1px 8px #1e84ed22;background:white;border:1px solid #a3ccff}
+.topmatch{position:relative;justify-content:space-between;padding:19px 17px 20px;color:#fff;letter-spacing:-.4px;background:radial-gradient(ellipse at 0% 0%,#166ecc,#083460 54%,#031e3a);font-size:17px;font-weight:800;box-shadow:inset 0 2px 2px #b2daff5c}
+.topmatch:before{content:'';position:absolute;inset:0 0 0 50%;background:repeating-linear-gradient(121deg,transparent 0 8px,#79b5ff12 8px 10px);pointer-events:none}
+.topmatch button{position:relative;font-size:12px;gap:5px;font-weight:600;color:#e4f3ff}
+.vsduo{display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(0,1fr);align-items:center;text-align:center;padding:22px 12px 17px;background:linear-gradient(155deg,#fff,#edf4fc 62%,#f9fbfe)}
+.opponent{display:grid;justify-items:center;gap:5px;min-width:0}.opponent strong{font-size:17px;letter-spacing:-.62px;line-height:1.2;overflow-wrap:anywhere}.opponent .crest{filter:drop-shadow(0 4px 6px #09244426);margin:0 0 4px}.opponent small,.vsduo>span small{font-size:10px;font-weight:700;color:var(--slate);margin:0}
+.vsduo>span b{display:block;font:500 30px/1.3 Arial;color:#102d50}
+.matchinfo{display:grid;grid-template-columns:1fr 1fr;background:#f8fbff;padding:14px 4px;border-top:1px solid var(--line)}
+.matchinfo button{height:26px;justify-content:center;color:#27405d;font-size:12px;gap:9px}.matchinfo button+button{border-left:1px solid #dbe4ef}.matchinfo svg{color:var(--blue)}
+.kickoff{justify-content:center;gap:12px;border-radius:13px;color:#fff;font-size:16px;letter-spacing:-.32px;background:linear-gradient(114deg,#087cf0,#0055c5);box-shadow:0 4px 12px #0060d228,inset 0 1px 1px #8fccff9c;width:calc(100% - 32px);margin:0 16px 16px;height:49px}
+.quickrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.quickrow button{display:grid;align-content:center;gap:8px;justify-items:center;color:#193653;font-size:12px;font-weight:750;height:80px;border-radius:15px}.quickrow svg{stroke-width:2;color:#045fca}
+.compactstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0}.compactstats button{display:grid;gap:4px}.compactstats button+button{border-left:1px solid var(--line)}.compactstats small{font-size:11px;margin:0;color:var(--slate);font-weight:600}.compactstats b{font-size:16px;letter-spacing:-.6px}
+.sidefeed .card{padding:18px}.sidefeed .card h2{font-size:16px}.sidefeed .blue{font-size:12px}.sidefeed p{font-size:13px;line-height:1.6;color:var(--slate)}
+.recent{width:100%;display:grid;grid-template-columns:24px 1fr 56px 1fr 24px;gap:5px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.recent b,.fixtureLine b{background:#eaf2fd;border-radius:9px;padding:7px 4px;font-variant-numeric:tabular-nums}
+.pressline{padding:13px;gap:13px;font-size:14px}.pressline .story{margin:0;width:50px;height:50px;flex:none}.pressline small{color:#065cc1}.pressline svg{margin-left:auto;flex:none}
+.screen .seg{padding:4px;background:#edf2f8;border-radius:13px}.screen .seg button{border-radius:10px;font-size:12px;padding:9px 2px;min-width:0;overflow-wrap:anywhere}.screen .seg button.sel{background:#fff;color:#005bc7;box-shadow:0 2px 5px #15385c17}
+.screen .tabs button{font-size:11px;letter-spacing:0}.screen .tabs button.active{background:#0069d9}
+.screen .listcard{padding:12px}.screen .entry,.screen .target{background:#fff;margin:0;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}.screen .listhead{margin:10px 0 0;background:#f0f5fc;border-radius:9px;color:#48607e;font-size:11px}
+.screen .rating{width:30px;height:30px;font-size:13px;background:#ffe6a4}.screen .entry .face{margin-right:8px}.screen .entry .pname,.screen .pname small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen .entry .flex{overflow:hidden;max-width:100%}.screen .item .flex>*+*{margin-left:0}.screen .item .flex{gap:10px}.screen .tint{min-width:36px;min-height:36px;border-radius:11px;background:#eaf3ff;color:#0965ca}
+.screen .primary,.screen .soft{font-size:13px;border-radius:12px;min-height:41px}
+.screen label,dialog label{display:grid;gap:8px;font-size:13px;font-weight:700}.screen input,.screen select,dialog select,dialog input{max-width:100%;padding:11px 13px;border-radius:11px;background:#f2f6fb;border:1px solid #e1e9f3;font-size:14px;color:#112c4c}
+.screen .find input{border:none;background:none}.screen .lined,.profiletab .lined{display:flex;justify-content:space-between;align-items:center}.screen .toggle{appearance:none;width:44px;height:26px;flex:none;border-radius:20px;background:#b6c5d8;padding:3px;border:0}.toggle:before{content:'';display:block;background:white;width:20px;height:20px;border-radius:50%;transition:transform .18s}.screen .toggle:checked{background:#046adf}.toggle:checked:before{transform:translateX(18px)}
+.screen .metric{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.screen .metric>div{padding:10px 2px;text-align:center}.screen .metric small{font-size:10px}
+.bars .meter{width:100%;margin-top:7px;background:#ecf1f8}.bars.b1 .meter i{background:#ee6b65!important}.expense{color:#bb3a38}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-size:13px;padding:5px 0;color:#075aad}summary b{float:right;font-size:11px}
+.fixtureLine{display:grid;width:100%;align-items:center;grid-template-columns:minmax(0,1fr) 49px minmax(0,1fr);gap:6px;font-size:12px;padding:10px 0;border-bottom:1px solid var(--line)}.fixtureLine>small{grid-column:1/-1;font-size:11px}.fixtureLine>span{display:flex;align-items:center;gap:5px;text-align:left;overflow-wrap:anywhere}.fixtureLine>span:first-of-type{justify-content:flex-end;text-align:right}
+.duel{display:flex;justify-content:space-evenly;align-items:center}.duel>div{display:grid;justify-items:center;gap:6px}
+.screen .balance{background:linear-gradient(118deg,#092855,#07478a 70%,#0968be);box-shadow:none;color:white}
+.screen table{font-size:12px;width:100%}.screen td,.screen th{padding:12px 5px}.screen td button{font-size:12px;overflow-wrap:anywhere;text-align:left}.screen tr.mine{background:#e3f2ff}
+.screen .pitch .man:active{transform:translate(-50%,-50%) scale(.94)}
+.screen .pitch{min-height:390px;height:clamp(390px,58vh,560px)}
+.screen .marketbox .find{background:#f1f5fb}.screen .marketbox .targetInfo{grid-template-columns:45px minmax(0,1fr) 34px}.screen .targetInfo .face{width:42px!important;height:42px!important}.screen .targetInfo strong{font-size:14px}
+dialog::backdrop{background:#03182e89;backdrop-filter:blur(4px)}dialog[open]{box-shadow:0 25px 72px #071e4144;border:0;padding:20px;width:min(430px,94vw);border-radius:23px}dialog[open]:has(.athlete){padding:0}
+#toast{z-index:500}body.playing #app{padding-top:0}
+@keyframes unfold{from{opacity:.48;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(hover:hover){.quickrow button:hover,.pressline:hover,.kickoff:hover{transform:translateY(-2px);box-shadow:0 6px 21px #0a448d25}.item:hover,.screen .entry:hover,.screen .target:hover{background:#f1f7ff}}
+@media(max-width:368px){.screen{padding-left:9px;padding-right:9px}.identity b{font-size:16px}.opponent strong{font-size:14px}.opponent .crest{width:60px!important;height:60px!important}.quickrow button{height:68px;font-size:11px}.screen .card{padding:11px}.screen .entry{grid-template-columns:minmax(0,1fr) 47px 61px}.compactstats b{font-size:13px}.screen td,.screen th{padding:9px 2px}.screen td button{font-size:11px}.matchinfo button{gap:4px;font-size:11px}.screen .seg button{font-size:11px}}
+@media(min-width:660px){body:not(.playing) #app.shell{max-width:none;background:linear-gradient(#07274e 0,#0a376b 200px,#eaf1fa 340px,#f1f5fa 520px)}.screen{max-width:760px;margin:auto;background:none;padding:14px 26px calc(var(--dock) + 36px)}.screen0{max-width:620px}.screen .bar{min-height:60px}.screen .bar h1{font-size:24px}.screen .card{padding:22px}.greeting{height:72px}.identity b{font-size:23px}.screen .pitch{max-width:500px;margin:14px auto}.screen .man b{font-size:12px}.screen .entry{padding:12px 10px}}
+@media(min-width:930px){.screen0,.screen5,.screen1,.screen9,.screen11{max-width:1110px}.screen0{display:grid;grid-template-columns:1.24fr 1fr;grid-template-rows:auto auto;gap:20px 25px}.greeting{grid-column:1/-1}.screen .squadgrid,.screen5>.grid{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:18px;align-items:start}.screen .squadgrid>.stack{padding:15px;background:white;border-radius:18px}.screen9,.screen11{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}.screen9 .bar,.screen11 .bar{grid-column:1/-1}.topmatch{padding:18px 24px}.vsduo{padding:22px}.opponent .crest{width:88px!important;height:88px!important}.opponent strong{font-size:20px}.screen .card h2{font-size:18px}.sidefeed .item{padding:16px 0}.quickrow button{height:81px}.screen .screenReaderOnly{position:absolute}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.screen .training small{color:#f3f8ff}
+.screen .toggle{-webkit-appearance:none}
+.screen .item .meter,.screen .lined .meter,dialog .lined .meter{min-width:46px;max-width:28%;flex:1}
+.screen .recent span,.screen .matchcard strong{overflow-wrap:anywhere}
+.screen .targetInfo>span:nth-child(2){overflow-wrap:anywhere}
+.screen .entry[hidden],.screen .target[hidden]{display:none}
+.screen .screenReaderOnly{position:absolute}
+.screen .listcard .seg{position:sticky;top:6px;z-index:2;box-shadow:0 3px 10px #142f5110}
+.screen .pill{font-size:11px;background:#e6efff;color:#0754a6}
+.screen .balance h2{font-size:24px}
+.screen .marketbox>.soft{margin-top:12px}
+@media(min-width:930px){.screen .squadgrid>.stack{position:sticky;top:20px}.screen1 .grid>.stack>.soft:first-child{background:#075ac4;color:white}}
+@media(max-width:385px){.identity .avatar{width:39px;height:39px}.identity{gap:8px}.screen .entry .face{width:32px!important;height:32px!important}.screen .entry .pname{font-size:12px}.screen .entry .pname small{font-size:10px}.screen .entry .face{margin-right:0}.screen .item .tint{min-width:31px}.identity small{font-size:9px}}
