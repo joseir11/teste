@@ -551,7 +551,8 @@ function paint(g,t){
  let u=phase,[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
  ctx.fillStyle='#0c291ba6';ctx.beginPath();ctx.ellipse(x,y+3,8,4,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y-5-Math.sin(Math.PI*u)*(g.shot?17:1.2));ctx.rotate(u*12);ctx.fillStyle='white';ctx.strokeStyle='#132944';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102137';ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
- let [rx,ry]=[cap(g.ball[0]+(g.ball[0]<50?10:-10),4,96),cap(g.ball[1]+12,5,95)];
+ const refBallX=g.ball[0]+(g.dest[0]-g.ball[0])*phase,refBallY=g.ball[1]+(g.dest[1]-g.ball[1])*phase;
+ let [rx,ry]=[cap(refBallX+(refBallX<50?10:-10),4,96),cap(refBallY+12,5,95)];
  drawReferee(ctx,rx,ry,Math.sin((g.t+t)*Math.PI*4),g.cardDisplay);
  if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}
  ctx.restore()
