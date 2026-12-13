@@ -499,6 +499,20 @@ function frame(now){
  }
  loop=requestAnimationFrame(frame)
 }
+function applyEngineResult(g,r){
+ if(!r||r.finished)return;
+ g.t=r.minute;g.from=r.from;g.to=r.to;g.ball=r.ballFrom;g.dest=r.ballTo;
+ g.duration=r.duration;g.elapsed=0;g.side=r.team;g.owner=r.carrier;
+ g.score=r.score;g.shots=r.shots;g.pos=r.possession;g.saved=r.saves;
+ g.passes=r.passes;g.cuts=r.tackles;g.events=r.events;
+ g.freeKick=r.setPiece||g.engine.state.setPiece||null;
+ g.setPiece=g.freeKick?g.freeKick.type:'';
+ g.cardDisplay=g.freeKick&&g.freeKick.card||'';
+ g.shot=!!r.shot;g.carrier=r.team*11+r.carrier;g.sender=g.carrier;
+ g.pending=r.event?{msg:r.event.msg,actor:r.event.actor,who:r.event.team,kind:r.event.kind}:null;
+ if(!g.referee)g.referee={x:48,y:50};
+ if(g.freeKick)g.refereeTarget={x:g.freeKick.spot[0]-g.freeKick.dir*3,y:g.freeKick.spot[1]+7};
+}
 function setFreeKickNotice(title,detail,kind='whistle'){
  const box=$('celebrate');if(!box)return;
  const symbol=kind==='whistle'?'⚑':kind==='setup'?'⚽':kind==='kick'?'↗':'⚑';
