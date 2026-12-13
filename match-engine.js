@@ -187,7 +187,7 @@
    return makeAction(state.positions,state.positions,oldBall||spot,spot,type==='penalty'?900:800,ev);
   }
   function startFoul(team,duel,ball){
-   const opponent=1-team,penalty=attackDepth(team,ball)>83&&ball[1]>24&&ball[1]<76;
+   const opponent=1-team,penalty=attackDepth(team,ball)>81&&ball[1]>22&&ball[1]<78;
    const dir=direction(team,state.minute);
    const spot=penalty?[dir===1?88:12,50]:[
     clamp((ball[0]+duel.pos[0])*.5,4,96),
@@ -197,8 +197,8 @@
    const prior=state.cards[opponent][duel.index]||0;
    let card=null;
    const discipline=effectiveRating(duel.player)-effectiveRating(players[team][state.carrier]);
-   if(prior>=1&&random()<.28)card='Cartão vermelho';
-   else if(severity&&random()<clamp(.06+discipline*.002,.04,.15)){
+   if(prior>=1&&random()<.68)card='Cartão vermelho';
+   else if(random()<clamp(.12+(5.8-duel.distance)*.045+discipline*.0015,.10,.34)){
     card='Cartão amarelo';state.cards[opponent][duel.index]=1;
    }
    if(card==='Cartão vermelho')state.redCards[opponent].push(duel.index);
@@ -223,14 +223,16 @@
    if(goal){
     state.score[team]++;state.pendingRestart=1-team;state.possessionTeam=1-team;state.carrier=6;
     log('GOL! '+shooter.name+' finaliza e marca.',shooter,team);
-    const restart=allBase(state.minute);restart[team*11+9]=[50-direction(team,state.minute)*2,50];
+    const restart=allBase(state.minute);
+    for(let i=0;i<22;i++)restart[i]=moveLimited(from[i],restart[i],18);
+    restart[team*11+9]=moveLimited(from[team*11+9],[50-direction(team,state.minute)*2,50],18);
     return makeAction(from,restart,ball,target,1450,eventData(team,'Gol','Gol de '+shooter.name+'.',shooter),{shot:true});
    }
    const saved=random()<clamp(.48+(keeping-finishing)*.004-pressure*.005,.22,.82);
    if(saved){
     state.saves[1-team]++;state.possessionTeam=1-team;state.carrier=0;
     const keeperPos=linePositions(1-team,state.minute)[0];
-    const toKeeper=allBase(state.minute);toKeeper[(1-team)*11]=[direction(1-team,state.minute)===1?5:95,clamp(target[1],43,57)];
+    const toKeeper=copy(to);toKeeper[(1-team)*11]=[direction(1-team,state.minute)===1?5:95,clamp(target[1],43,57)];
     log('Defesa de '+keeper.name+' na finalização de '+shooter.name+'.');
     return makeAction(from,toKeeper,ball,target,1350,eventData(1-team,'Defesa',keeper.name+' defende a finalização.',keeper),{shot:true});
    }
@@ -292,7 +294,8 @@
      const point=closestPointOnSegment(state.positions[op*11+interceptor.index],ball,receiver.target);
      state.possessionTeam=op;state.carrier=interceptor.index;state.tackles[op]++;
      const to=targetPositions(op,point,interceptor.index,minute);
-     to[op*11+interceptor.index]=[point[0]-direction(op,minute)*1.2,point[1]];
+     const interceptPos=moveLimited(from[op*11+interceptor.index],[point[0]-direction(op,minute)*1.2,point[1]],8.5);
+     to[op*11+interceptor.index]=interceptPos;
      log(interceptor.player.name+' intercepta o passe de '+p.name+'.');
      return makeAction(from,to,ball,point,1050,eventData(op,'Interceptação',interceptor.player.name+' intercepta o passe.',interceptor.player));
     }
@@ -341,7 +344,8 @@
    if(state.pendingRestart!==null){
     const team=state.pendingRestart;state.pendingRestart=null;state.possessionTeam=team;state.carrier=6;
     const from=copy(state.positions),to=allBase(state.minute),dir=direction(team,state.minute);
-    to[team*11+6]=[50-dir*1.7,50];to[(1-team)*11+6]=[50+dir*1.7,50];
+    for(let i=0;i<22;i++)if(i%11!==0)to[i]=moveLimited(from[i],to[i],12);
+    to[team*11+6]=moveLimited(from[team*11+6],[50-dir*1.7,50],12);to[(1-team)*11+6]=moveLimited(from[(1-team)*11+6],[50+dir*1.7,50],12);
     state.positions=copy(to);state.ball=[50,50];state.possession[team]++;
     log('Saída de bola de '+clubs[team].name+'.');
     return makeAction(from,to,[50,50],[50,50],900,eventData(team,'Reinício','Saída de bola de '+clubs[team].name+'.',players[team][6]));
