@@ -187,7 +187,7 @@
    return makeAction(state.positions,state.positions,oldBall||spot,spot,type==='penalty'?900:800,ev);
   }
   function startFoul(team,duel,ball){
-   const opponent=1-team,penalty=attackDepth(team,ball)>81&&ball[1]>22&&ball[1]<78;
+   const opponent=1-team,penalty=attackDepth(team,ball)>75&&ball[1]>20&&ball[1]<80;
    const dir=direction(team,state.minute);
    const spot=penalty?[dir===1?88:12,50]:[
     clamp((ball[0]+duel.pos[0])*.5,4,96),
@@ -197,7 +197,7 @@
    const prior=state.cards[opponent][duel.index]||0;
    let card=null;
    const discipline=effectiveRating(duel.player)-effectiveRating(players[team][state.carrier]);
-   if(prior>=1&&random()<.68)card='Cartão vermelho';
+   if(prior>=1&&random()<.22)card='Cartão vermelho';
    else if(random()<clamp(.12+(5.8-duel.distance)*.045+discipline*.0015,.10,.34)){
     card='Cartão amarelo';state.cards[opponent][duel.index]=1;
    }
