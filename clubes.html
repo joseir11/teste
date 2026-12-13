@@ -1,0 +1,88 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Farofa Manager • Clubes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#17233a;font:15px system-ui}main{max-width:1140px;margin:auto;padding:22px}header,.row,button.card,.head{display:flex;align-items:center;gap:12px}header,.head{justify-content:space-between}header{padding:0 0 22px;font-weight:800;letter-spacing:-.5px}i{display:inline-block;background:#315bea;color:white;padding:9px;border-radius:11px;margin-right:8px}a{color:#315bea;text-decoration:none}h1{letter-spacing:-1.5px;font-size:clamp(28px,5vw,42px);margin:8px 0}h2{letter-spacing:-.6px}small,p{color:#60708a;line-height:1.5}small{font-size:13px}section{animation:enter .25s ease}@keyframes enter{from{opacity:0;transform:translateY(6px)}}.hero{background:linear-gradient(115deg,#17294b,#2649aa);border-radius:24px;padding:26px;color:white;position:relative;overflow:hidden}.hero:after{content:'';position:absolute;right:-90px;top:-90px;width:300px;height:300px;border:34px double #ffffff16;border-radius:100%;pointer-events:none}.hero small{color:#d6e2ff}.row{flex-wrap:wrap;margin:18px 0}input,button,select{border:1px solid #dee4ee;background:white;color:inherit;border-radius:14px;padding:12px;font:inherit;max-width:100%;transition:.18s}button{cursor:pointer;font-weight:600}button:hover{border-color:#315bea;transform:translateY(-2px)}button:active{transform:scale(.97)}button.on{background:#315bea;color:white;border-color:#315bea}input{flex:1;min-width:170px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}button.card{text-align:left;padding:17px;border-radius:19px;box-shadow:0 4px 10px #18315404}button.card:hover{box-shadow:0 8px 20px #18315412}strong,small{display:block}.badge{display:grid;place-items:center;border-radius:15px;background:#edf2ff;color:#315bea;width:47px;height:47px;flex:none;font-size:14px}.B{background:#f3efff;color:#7048c7}.C{background:#def5f2;color:#15766e}.card b{margin-left:auto;color:#7787a4}.box{background:white;border-radius:18px;padding:16px;margin:12px 0}.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #edf1f6}.line:last-child{border:0}.line input{min-width:18px;flex:none;height:18px;accent-color:#315bea}.bar{position:sticky;top:0;background:#f4f6fa;padding:10px 0;z-index:1}#score{font-size:21px;letter-spacing:-.5px;color:#244ccc}footer{margin:24px 0}button:disabled{opacity:.5;cursor:default}@media(max-width:600px){main{padding:14px}.row{gap:6px}.row button{font-size:13px;padding:11px 9px}.row input{flex-basis:100%}.hero{padding:20px}header{font-size:14px}}
+</style>
+<main><header><span><i>FM</i> Farofa Manager</span><a href="./index.html" id="back">Entrar na liga ↗</a></header>
+<section id="list"><div class="hero"><small>BRASIL　 /　 TEMPORADA 2026</small><h1>Escolha seu clube</h1><small id="summary"></small></div>
+<div class="row" id="filters"><input type="search" id="q" placeholder="Buscar clube ou estado" aria-label="Buscar clube ou estado"></div><div id="grid"></div></section>
+<section hidden id="detail"><button id="return">← Todos os clubes</button><h1 id="team"></h1><small id="meta"></small><div class="row" id="tabs"></div><div id="panel"></div></section>
+<footer><small>Fonte • <a href="https://github.com/BrazilianFootball/Data">BrazilianFootball/Data</a> · Súmulas de 2026. Cada atleta aparece pelo último clube encontrado nas três séries. Os nomes reproduzem apelidos e trechos da súmula. Os vínculos atuais podem ter mudado.</small></footer></main>
+<script>
+function build(data){
+ const clubs=new Map(), players=new Map(), matches=[];
+ const clean=s=>s.trim().replace('Athletic /','Athletic Club /').replace('Sao Bernardo','São Bernardo').replace('ITUANO','Ituano').replace('Gremio Novorizontino -','Grêmio Novorizontino').replace('Botafogo Pb','Botafogo');
+ for(const [division,games] of Object.entries(data)){
+ for(const [number,g] of Object.entries(games)){
+ const date=g.Date.split('/').reverse().join('-'), home=clean(g.Home), away=clean(g.Away);
+ for(const name of [home,away]) clubs.set(name,division);
+ matches.push([division,number,date,home,away]);
+ for(const [raw,team] of g.Players){
+ const m=raw.trim().match(/^\d+\s*(.+?)\s*[TR](\(g\))?[PA](\d{4,9})$/i);
+ if(!m||!team)continue;
+ const club=clean(team);
+ if(club!==home&&club!==away)continue;
+ const [,label,gk,id]=m;
+ if(!players.has(id)||players.get(id)[4]<date)players.set(id,[id,label.trim(),club,!!gk,date]);
+ }
+ }}
+ const squads=[...clubs].map(([name,d])=>[name,d,[...players.values()].filter(p=>p[2]===name).length]);
+ if(squads.length!==60||squads.some(c=>c[2]<23)||matches.length<900)throw Error(JSON.stringify(squads));
+ return {clubs:squads,players:[...players.values()],matches};
+}
+async function init(){
+document.getElementById('summary').textContent='Carregando as súmulas de 2026…';
+const data={};
+await Promise.all([...'ABC'].map(async d=>{
+const res=await fetch('https://raw.githubusercontent.com/BrazilianFootball/Data/763aa75b1da7237d5185d2103845abb0fbc291e6/results/processed/Serie_'+d+'_2026_games.json');
+if(!res.ok)throw Error('Fonte indisponível');
+data[d]=await res.json();
+}));
+const {clubs,players,matches}=build(data);
+const $=id=>document.getElementById(id), el=(tag,t='',c='')=>{let e=document.createElement(tag);e.textContent=t;e.className=c;return e},btn=(t,f,c)=>{let b=el('button',t,c);b.onclick=f;return b},fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),date=s=>s.split('-').reverse().join('/');
+if(location.protocol==='file:')$('back').hidden=true;
+clubs.sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'));
+$('summary').textContent=clubs.length+' clubes　·　'+players.length.toLocaleString('pt-BR')+' atletas　·　'+matches.length+' partidas';
+let div='Todas',current,roster,games,selected,scroll;
+function filter(){
+ const grid=$('grid');grid.replaceChildren();
+ for(let b of $('filters').querySelectorAll('button'))b.classList.toggle('on',b.textContent===div);
+ for(let [name,d,n] of clubs){
+ if((div!=='Todas'&&div!=='Série '+d)||!fold(name).includes(fold($('q').value.trim())))continue;
+ const b=btn('',()=>openClub(name,d),'card'),s=el('span'),[team,state]=name.split(' / ');
+ s.append(el('strong',team),el('small',state+' · Série '+d+' · '+n+' atletas'));
+ b.append(el('span',fold(team).replace(/[^a-z]/g,'').slice(0,3).toUpperCase(),'badge '+d),s,el('b','›'));grid.append(b)
+ }if(!grid.children.length)grid.append(el('p','Nenhum clube encontrado neste filtro.'))
+}
+for(let t of ['Todas','Série A','Série B','Série C'])$('filters').append(btn(t,()=>{div=t;filter()}));$('q').oninput=filter;filter();
+$('return').onclick=()=>{$('detail').hidden=true;$('list').hidden=false;window.scrollTo(0,scroll)};
+function openClub(name,d){
+ scroll=scrollY;current=name;roster=players.filter(p=>p[2]===name).sort((a,b)=>b[4].localeCompare(a[4])||a[1].localeCompare(b[1]));
+ games=matches.filter(m=>m[3]===name||m[4]===name).sort((a,b)=>a[2].localeCompare(b[2]));
+ selected=new Set([roster.find(p=>p[3]),...roster.filter(p=>!p[3]).slice(0,10)]);
+ $('list').hidden=true;$('detail').hidden=false;$('team').textContent=name;$('meta').textContent='Série '+d+' · '+roster.length+' atletas · '+games.length+' partidas';
+ $('tabs').replaceChildren(...['Atletas','Calendário','Amistoso'].map(t=>btn(t,()=>tab(t))));tab('Atletas');window.scrollTo(0,0)
+}
+function tab(t){
+ for(let b of $('tabs').children)b.classList.toggle('on',b.textContent===t);
+ const panel=$('panel'),box=el('div','','box');panel.replaceChildren();
+ if(t==='Calendário'){for(let [,num,day,h,a] of games){let l=el('div','','line');l.append(el('small',date(day)),el('strong',h+' × '+a));box.append(l)}panel.append(box);return}
+ const play=t==='Amistoso';
+ let count=el('strong'),start=btn('Simular',simulate,'on'),score=el('strong');score.id='score';score.setAttribute('aria-live','polite');
+ let opponent=el('select');opponent.setAttribute('aria-label','Adversário');
+ function refresh(){count.textContent=selected.size+' / 11 titulares';start.disabled=selected.size!==11||[...selected].filter(p=>p[3]).length!==1;score.textContent=''}
+ function simulate(){const goals=()=>Array.from({length:6},()=>Number(Math.random()<.23)).reduce((a,b)=>a+b);score.textContent=current+'  '+goals()+' × '+goals()+'  '+opponent.value}
+ if(play){
+ for(const [n] of clubs)if(n!==current)opponent.add(new Option(n,n));
+ opponent.onchange=refresh;
+ panel.append(el('p','Teste local com placar aleatório, sem efeito na liga. Escolha 1 goleiro e 10 jogadores de linha. Desmarque um titular para substituí-lo.'),opponent);
+ const bar=el('div','','head bar');bar.append(count,start);panel.append(bar,score);refresh()
+ }else{
+ const search=el('input');search.placeholder='Buscar atleta';search.type='search';search.setAttribute('aria-label','Buscar atleta');search.oninput=()=>{for(const l of box.children)l.style.display=fold(l.textContent).includes(fold(search.value))?'':'none'};panel.append(search)
+ }
+ for(const p of roster){
+ const l=el(play?'label':'div','','line'),s=el('span');
+ s.append(el('strong',p[1]),el('small',(p[3]?'Goleiro':'Linha')+' · Última súmula em '+date(p[4])));l.append(s);
+ if(play){const check=el('input');check.type='checkbox';check.checked=selected.has(p);check.onchange=()=>{if(check.checked)selected.add(p);else selected.delete(p);refresh()};l.append(check)}box.append(l)
+ }panel.append(box)
+}
+}init().catch(()=>{const status=document.getElementById('summary'); status.textContent='Falha ao carregar as súmulas. ';const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.onclick=()=>location.reload();status.append(retry)})</script></html>
