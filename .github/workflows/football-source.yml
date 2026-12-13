@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Retrieve source metadata
+      - name: Inspect dataset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -21,21 +21,8 @@ jobs:
           branch=$(jq -r .default_branch audit/repository.json)
           gh api "repos/BrazilianFootball/Data/git/trees/$branch?recursive=1" > audit/tree.json
           jq -r '.tree[] | select(.type=="blob") | .path' audit/tree.json > audit/files.txt
-          jq '{full_name,license,updated_at,default_branch}' audit/repository.json
-          grep -Ei '202[56].*(csv|json|parquet)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: football-source-audit
-          path: audit/
- audit/files.txt | head -100 || true
-          grep -Ei '\.(csv|parquet|json)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: football-source-audit
-          path: audit/
- audit/files.txt | cut -d/ -f1-3 | sort | uniq -c | head -100
+          grep -Ei '202[56].*(csv|json|parquet)$' audit/files.txt | head -100 || true
+          grep -Ei '\.(csv|parquet|json)$' audit/files.txt | cut -d/ -f1-3 | sort | uniq -c | head -100
           gh api repos/BrazilianFootball/Data/readme --jq .content | base64 -d > audit/README.md
           head -150 audit/README.md
       - uses: actions/upload-artifact@v4
