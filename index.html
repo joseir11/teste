@@ -511,6 +511,7 @@ function applyEngineResult(g,r){
  g.cardDisplay=g.freeKick&&g.freeKick.card||'';
  g.shot=!!r.shot;g.carrier=r.team*11+r.carrier;g.sender=g.carrier;
  g.pending=r.event?{msg:r.event.msg,actor:r.event.actor,who:r.event.team,kind:r.event.kind}:null;
+ if(g.freeKick&&g.freeKick.stage==='whistle')setFreeKickNotice(g.freeKick.type==='penalty'?'ÁRBITRO MARCA PÊNALTI':g.freeKick.type==='corner'?'ÁRBITRO MARCA ESCANTEIO':'ÁRBITRO APITA A FALTA',r.event?r.event.msg:'Jogo interrompido.', 'whistle');
  if(!g.referee)g.referee={x:48,y:50};
  if(g.freeKick)g.refereeTarget={x:g.freeKick.spot[0]-g.freeKick.dir*3,y:g.freeKick.spot[1]+7};
 }
