@@ -120,6 +120,15 @@ body:not(.playing) #nav button.active{color:#005fd7}#nav .active svg{fill:#0063d
 
 /* Identificação clara dos lances de bola parada e disciplina. */
 #celebrate:not(:empty){max-width:90%;text-align:center;font-size:clamp(15px,2.5vw,23px)}
+
+.free-kick-notice{display:flex;align-items:center;gap:13px;min-width:min(86vw,360px);padding:13px 18px;border-radius:15px;background:#081d31ed;border:1px solid #9cb6c8;color:#fff;box-shadow:0 9px 26px #0008;white-space:normal;animation:rise .22s ease-out}
+.free-kick-notice>span{font-size:32px;line-height:1}
+.free-kick-notice>div{display:grid;gap:4px;text-align:left}
+.free-kick-notice b{font-size:17px;letter-spacing:.04em}
+.free-kick-notice small{font-size:11px;color:#d8e5ee;line-height:1.35}
+.free-kick-notice.whistle{border:2px solid #f5cf55;background:linear-gradient(120deg,#172a3c,#34475a)}
+.free-kick-notice.setup{border:2px solid #94c4e9;background:linear-gradient(120deg,#0a2d4c,#165077)}
+.free-kick-notice.kick{border:2px solid #f5cf55;background:linear-gradient(120deg,#0a2b48,#125e87)}
 </style></head><body><template id="leagueView"><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25483b,#101b19 65%);color:#eef7f2;font:15px system-ui;min-height:100dvh;display:grid;place-items:center;padding:20px}main{width:min(100%,440px);background:#172722;border:1px solid #365348;border-radius:24px;padding:28px;box-shadow:0 20px 80px #0005}header{margin-bottom:28px}small,label{color:#a7bdb3}h1{font-size:30px;line-height:1;margin:12px 0}h1 span{color:#70dfa6}h2{font-size:20px}form{display:grid;gap:12px}label{display:grid;gap:6px}input,button,a.action{font:inherit;border-radius:12px;padding:13px;border:1px solid #426054;width:100%}input{background:#101b19;color:white}button,a.action{background:#70dfa6;color:#10251b;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}button.secondary{background:transparent;color:#d6e8df}button:disabled{opacity:.5}nav{display:grid;gap:8px;margin-top:16px}#message{white-space:pre-wrap;color:#f5c88c;overflow-wrap:anywhere}section[hidden]{display:none}#inviteOutput{overflow-wrap:anywhere}footer{margin-top:24px;color:#a7bdb3;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#101b19;border-radius:12px;padding:12px 8px;text-align:center}.stats strong{display:block;font-size:24px;color:#70dfa6}.stats small{font-size:11px}#participants p{border-bottom:1px solid #365348;padding:8px 0}body.dashboard main{width:min(100%,760px)}body.dashboard{display:block;padding:12px;background:#101b19}body.dashboard main{max-width:1200px;width:100%;margin:auto;padding:20px;box-shadow:none}body.dashboard header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:12px}body.dashboard header h1{font-size:24px}#gameNav{display:flex;gap:8px;overflow:auto;padding:8px 0}#gameNav button{width:auto;white-space:nowrap;background:#203a30;color:#dcece4}#gameNav button.active{background:#70dfa6;color:#10251b}.panel{background:#101b19;border:1px solid #365348;border-radius:16px;padding:18px;margin:12px 0}.panel[hidden]{display:none}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.cards article{border:1px solid #365348;border-radius:12px;padding:14px}.muted{color:#a7bdb3}.pitch{aspect-ratio:16/10;background:repeating-linear-gradient(90deg,#28683e 0 10%,#327647 10% 20%);border:2px solid #d5ead7;position:relative;border-radius:8px}.pitch:before{content:'';position:absolute;left:50%;height:100%;border-left:2px solid #d5ead7}.pitch:after{content:'';position:absolute;left:40%;top:34%;width:20%;height:32%;border:2px solid #d5ead7;border-radius:50%} @media(max-width:500px){body.dashboard main{padding:12px}.panel{padding:12px}.stats strong{font-size:20px}}:root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e9f0;--accent:#315bea}body,body.dashboard{background:#f3f5f9;color:var(--ink);font-family:Inter,system-ui,sans-serif}main,body.dashboard main{background:#fff;border:1px solid var(--line);box-shadow:0 12px 45px #17203309;border-radius:28px}body.dashboard main{max-width:1280px;padding:28px}header{border-bottom:1px solid var(--line);padding-bottom:20px}header h1 span{color:var(--accent)}small,label,.muted,footer{color:var(--muted)}input{background:#f7f8fb;color:var(--ink);border-color:var(--line);outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 4px #315bea15}button,a.action{background:var(--accent);color:white;border:0;border-radius:14px;transition:transform .16s,box-shadow .16s,background .16s}button:hover,a.action:hover{box-shadow:0 5px 18px #315bea25}button:active,a.action:active{transform:scale(.97)}button.secondary{background:#f0f3f8;color:var(--ink)}#gameNav{gap:6px;background:#f4f6fa;padding:6px;border-radius:16px;margin:20px 0}#gameNav button{background:transparent;color:var(--muted);padding:12px 18px}#gameNav button.active{background:white;color:var(--accent);box-shadow:0 2px 8px #17203310}.panel{background:#fff;border-color:var(--line);border-radius:22px;padding:24px;box-shadow:0 4px 18px #17203305;animation:enter .24s ease-out}.stats{gap:12px}.stats div{background:#f5f7fc;border:1px solid var(--line);border-radius:18px;padding:20px 10px}.stats strong{color:var(--ink);font-size:32px}.stats small{color:var(--muted)}#participants p{border-color:var(--line)}#message{color:#a34b13}#welcome{font-size:26px;letter-spacing:-.04em}#club{color:var(--muted)}@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:600px){body.dashboard main{padding:14px;border-radius:20px}.panel{padding:16px}.stats div{padding:12px 4px}.stats strong{font-size:24px}#gameNav button{padding:10px 14px}}body:not(.dashboard){background:radial-gradient(ellipse at 5% 0,#206dabb3,transparent 40%),linear-gradient(150deg,#041933,#094484 65%,#031831);padding:18px 12px}body:not(.dashboard) main{overflow:hidden;border:0;padding:0 25px 20px;box-shadow:0 20px 65px #00142b66;background:#fdfefe}body:not(.dashboard) header{margin:0 -25px 24px;padding:29px 25px 24px;color:#fff;background:linear-gradient(115deg,#051933f0,#063774bc),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1200&q=80') center/cover,#072950}body:not(.dashboard) header small{color:#d6eaff}body:not(.dashboard) header h1{font-weight:950;font-style:italic;font-size:36px;letter-spacing:-1.6px;line-height:.94}body:not(.dashboard) header h1 span{color:#84cbff}body:not(.dashboard) header small:first-child{letter-spacing:2px;font-weight:700;font-size:11px}button,a.action{border-radius:14px;transition:transform .2s}button:active,a.action:active{transform:scale(.97)}body:not(.dashboard) button:not(.secondary){background:linear-gradient(#1175d8,#0453ad);color:white}body:not(.dashboard) a.action{color:#0558ae;background:#e4f0ff}body:not(.dashboard) nav{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}body:not(.dashboard) nav a,body:not(.dashboard) nav button:only-child{grid-column:1/-1}body:not(.dashboard) nav button{padding:12px 4px}body:not(.dashboard) footer{text-align:center;margin-top:16px}body:not(.dashboard) input{font-size:16px}body:not(.dashboard) h2{letter-spacing:-.6px} body:not(.dashboard){background:#132d48}body:not(.dashboard) button:not(.secondary){background:#255f99}body:not(.dashboard),body.dashboard{background:radial-gradient(ellipse at top left,#10518a,transparent 50%),linear-gradient(#031c3b,#063764 55%,#e5edf7);color:#091f40}
 body:not(.dashboard) main,body.dashboard main{background:#f6f9ff;color:#081f3b;border:0;border-radius:23px}body:not(.dashboard) header,body.dashboard header{background:radial-gradient(ellipse at 5% 0,#155993,transparent 60%),linear-gradient(155deg,#011838,#073566);color:white;text-align:center}body.dashboard header{border-radius:14px;padding:12px}body:not(.dashboard) input,body.dashboard input{background:#eaf0f8;border:1px solid #d3e0f2;color:#062342}body:not(.dashboard) label,body:not(.dashboard) footer,body.dashboard small,body.dashboard p{color:#294566}body:not(.dashboard) button:not(.secondary),body.dashboard button,#gameNav button.active{background:linear-gradient(#007ae6,#0054bd);color:#fff;border:0}body:not(.dashboard) button.secondary,body.dashboard button.secondary,#gameNav button{background:#e6eef8;color:#063971;border:0}body.dashboard .panel,body.dashboard .cards>* ,body.dashboard .stats div{background:white;color:#082a52;border:1px solid #d5e1f3}body.dashboard .stats strong{color:#0068ce}body #message{color:#a63d21}body.dashboard header small{color:#deebfb}
@@ -298,7 +307,7 @@ let game,loop;const stands=typeof Image==='undefined'?{}:new Image();stands.src=
 function preview(){pop('Rodada '+state.round,`<div class="split"><b>${crest(me(),40)} ${me().name}</b>×<b>${crest(rival(),40)} ${rival().name}</b></div><div>${comparison()}</div><button class="soft" onclick="go(5)">Ajustar escalação</button><small>Postura inicial · Até cinco substituições</small><select id="plan"><option value="0">Defensivo</option><option selected value="1">Equilibrado</option><option value="2">Ofensivo</option></select><button class="primary" onclick="kick()">Iniciar partida</button>`)}
 function kick(){
  const c=me(),r=rival();
- game={t:0,side:0,owner:9,score:[0,0],shots:[0,0],pos:[0,0],saved:[0,0],sub:[],plan:+$('plan').value,speed:1,events:[],clubs:[c,r],view:2,phase:0,paused:false,elapsed:0,passes:[0,0],cuts:[0,0]};
+ game={t:0,side:0,owner:9,score:[0,0],shots:[0,0],pos:[0,0],saved:[0,0],sub:[],plan:+$('plan').value,speed:1,events:[],clubs:[c,r],view:2,phase:0,paused:false,elapsed:0,passes:[0,0],cuts:[0,0],freeKick:null};
  modal.close();playing=true;$('nav').hidden=true;document.body.classList.add('playing');app.scrollTop=0;
  app.innerHTML=`<div class="match enter">
  <div class="matchtop"><span>Série C &nbsp; / &nbsp; Rodada ${state.round}</span><span id="half">1º tempo</span><button onclick="speed()" id="speed" title="Velocidade da simulação">1×</button></div>
@@ -369,21 +378,22 @@ function shape(bx,by,s,k,opening=false){
 }
 function miniature(ctx,x,y,j,i,step,selected,dir){
  const p=game.names[j][i],shirt=i?(j?'#fafaf6':'#1854ac'):'#e9ac38',shorts=i?(j?'#20324a':'#eff5ff'):'#4c4321',skin=['#b7724a','#77402c','#e8ac7d','#9a573a'][Math.abs(p.id)%4];
+ const placing=!!(game.freeKick&&game.freeKick.stage==='setup'&&game.freeKick.side===j&&game.freeKick.kicker===i);
  ctx.save();ctx.translate(...proj(x,y));let z=.76+y*.0036;ctx.scale(z,z);
  function oval(a,b,w,h,c){ctx.beginPath();ctx.ellipse(a,b,w,h,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
  function stroke(a,b,c,d,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
  ctx.save();ctx.rotate(-.34);oval(-10,0,22,4,'#0a220d65');ctx.restore();
  if(selected){ctx.lineWidth=2.4;ctx.strokeStyle='#eaffff';oval(0,0,20,8,'#43caf946');ctx.stroke()}
- ctx.lineCap='round';ctx.translate(0,-Math.abs(step)*2);
+ ctx.lineCap='round';ctx.translate(0,placing?2:-Math.abs(step)*2);
  for(let m of [-1,1]){let foot=m*(4+step*5),lift=m*step*3;
  stroke(3*m,-15,foot,-4+lift,5,skin);stroke(foot,-8,foot,-3+lift,4.7,shirt);stroke(foot,-2+lift,foot+4*dir,-2+lift,3.7,'#151e29');stroke(m*3,-17,4*m,-12,7,shorts);
- stroke(8*m,-28,12*m-step*4,-19+m*step*3,4.6,skin);stroke(6*m,-30,10*m,-26,6,shirt)}
+ if(placing&&m===1){stroke(8,-27,14,-10,4.8,skin);stroke(6,-30,12,-25,6,shirt)}else{stroke(8*m,-28,12*m-step*4,-19+m*step*3,4.6,skin);stroke(6*m,-30,10*m,-26,6,shirt)}}
  ctx.fillStyle=shirt;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-9,-34,18,18,4);else ctx.rect(-9,-34,18,18);ctx.fill();ctx.fillStyle='#05142225';ctx.fillRect(-9,-28,2,11);
  oval(0,-38,5.1,6.1,skin);oval(-dir,-41,5.3,3.8,'#241e20');
  ctx.fillStyle=j||!i?'#102a46':'white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(i+1,0,-20);
  ctx.restore()
 }
-function drawReferee(ctx,x,y,step,card){
+function drawReferee(ctx,x,y,step,card,whistle=false){
  ctx.save();ctx.translate(...proj(x,y));let z=.76+y*.0036;ctx.scale(z,z);
  ctx.fillStyle='#0a220d65';ctx.beginPath();ctx.ellipse(-10,0,22,4,0,0,Math.PI*2);ctx.fill();
  ctx.lineCap='round';ctx.translate(0,-Math.abs(step)*2);
@@ -392,7 +402,7 @@ function drawReferee(ctx,x,y,step,card){
   ctx.strokeStyle='#b7724a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(3*side,-15);ctx.lineTo(foot,-4+lift);ctx.stroke();
   ctx.strokeStyle='#080d14';ctx.lineWidth=4.8;ctx.beginPath();ctx.moveTo(foot,-8);ctx.lineTo(foot,-3+lift);ctx.lineTo(foot+4*side,-2+lift);ctx.stroke();
   ctx.strokeStyle='#151a21';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(3*side,-17);ctx.lineTo(4*side,-12);ctx.stroke();
-  ctx.strokeStyle='#b7724a';ctx.lineWidth=4.6;ctx.beginPath();ctx.moveTo(8*side,-28);ctx.lineTo(12*side-step*4,-19+side*step*3);ctx.stroke();
+  ctx.strokeStyle='#b7724a';ctx.lineWidth=4.6;ctx.beginPath();ctx.moveTo(8*side,-28);if(whistle&&side===1){ctx.lineTo(13,-49)}else{ctx.lineTo(12*side-step*4,-19+side*step*3)}ctx.stroke();
   ctx.strokeStyle='#151a21';ctx.lineWidth=5.8;ctx.beginPath();ctx.moveTo(6*side,-30);ctx.lineTo(10*side-step*3,-26);ctx.stroke();
  }
  ctx.fillStyle='#111820';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-9,-34,18,18,3);else ctx.rect(-9,-34,18,18);ctx.fill();
@@ -421,8 +431,12 @@ function paint(g,t){
  let u=phase,[x,y]=proj(lerp(g.ball[0],g.dest[0],u),lerp(g.ball[1],g.dest[1],u));
  ctx.fillStyle='#0c291ba6';ctx.beginPath();ctx.ellipse(x,y+3,8,4,0,0,7);ctx.fill();
  ctx.save();ctx.translate(x,y-5-Math.sin(Math.PI*u)*(g.shot?17:1.2));ctx.rotate(u*12);ctx.fillStyle='white';ctx.strokeStyle='#132944';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102137';ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
+ if(g.freeKick&&g.freeKick.stage==='setup'){
+  ctx.save();ctx.strokeStyle='#fff3a6';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#fff6bd';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('BOLA DA FALTA',x,y-26);ctx.restore();
+ }
  // Árbitro na mesma escala dos jogadores, com uniforme preto.
- drawReferee(ctx,g.referee.x,g.referee.y,Math.sin((g.t+t)*Math.PI*4),g.cardDisplay);
+ drawReferee(ctx,g.referee.x,g.referee.y,Math.sin((g.t+t)*Math.PI*4),g.cardDisplay,!!(g.freeKick&&g.freeKick.stage==='whistle'));
  if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}
  ctx.restore()
 }
@@ -431,17 +445,101 @@ function frame(now){
  let dt=Math.min(70,Math.max(0,now-g.last));g.last=now;
  if(!g.paused&&!modal.open){
   if(!g.referee)g.referee={x:48,y:50};
-  const attackDir=(g.side===0?1:-1)*(g.t<=45?1:-1);
-  const targetX=cap((g.ball[0]+g.dest[0])*.5-attackDir*5,4,96);
-  const targetY=cap((g.ball[1]+g.dest[1])*.5+(g.ball[1]<50?7:-7),4,96);
-  const follow=1-Math.exp(-dt/620);
+  const fk=g.freeKick;
+  const attackDir=fk?fk.dir:(g.side===0?1:-1)*(g.t<=45?1:-1);
+  const targetX=fk?cap(fk.spot[0]-attackDir*(fk.stage==='whistle'?3:7),4,96):cap((g.ball[0]+g.dest[0])*.5-attackDir*5,4,96);
+  const targetY=fk?cap(fk.spot[1]+(fk.stage==='whistle'?5:12),4,96):cap((g.ball[1]+g.dest[1])*.5+(g.ball[1]<50?7:-7),4,96);
+  const follow=1-Math.exp(-dt/(fk?360:620));
   g.referee.x+=(targetX-g.referee.x)*follow;g.referee.y+=(targetY-g.referee.y)*follow;
- g.elapsed+=dt*g.speed;
- if(!g.t||g.elapsed>=g.duration){announce(g);g.elapsed=0;tick();if(!playing)return}
- let t=g.elapsed/g.duration;if(t>=.96)announce(g);paint(g,g.reduced?1:t);
- let sec=Math.floor(t*60);$('minute').textContent=String(g.t-1).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  g.elapsed+=dt*g.speed;
+  if(!g.t||g.elapsed>=g.duration){
+   announce(g);g.elapsed=0;
+   if(g.freeKick&&g.freeKick.stage==='whistle')prepareFreeKick(g);
+   else if(g.freeKick&&g.freeKick.stage==='setup')executeFreeKick(g);
+   else if(g.freeKick&&g.freeKick.stage==='flight'){completeFreeKick(g);tick()}
+   else tick();
+   if(!playing)return;
+  }
+  let t=g.elapsed/g.duration;
+  if(t>=.96)announce(g);
+  paint(g,g.reduced?1:t);
+  let sec=Math.floor(t*60);$('minute').textContent=String(g.t-1).padStart(2,'0')+':'+String(sec).padStart(2,'0');
  }
  loop=requestAnimationFrame(frame)
+}
+function setFreeKickNotice(title,detail,kind='whistle'){
+ const box=$('celebrate');if(!box)return;
+ const symbol=kind==='whistle'?'⚑':kind==='setup'?'⚽':'↗';
+ box.innerHTML='<div class="free-kick-notice '+kind+'"><span>'+symbol+'</span><div><b>'+title+'</b><small>'+detail+'</small></div></div>';
+}
+function prepareFreeKick(g){
+ const fk=g.freeKick;if(!fk)return;
+ const s=fk.side,k=fk.kicker,[x,y]=fk.spot,kicker=g.names[s][k];
+ fk.stage='setup';
+ g.from=g.to.map(pt=>pt.slice());g.ball=[x,y];g.dest=[x,y];
+ g.to=shape(x,y,s,k);
+ const depth=fk.dir===1?x:100-x;
+ if(depth>58&&Math.abs(y-50)<31){
+  const wallX=cap(x+fk.dir*6.5,4,96),wallIndices=[2,3,4,5];
+  wallIndices.forEach((idx,n)=>{g.to[(1-s)*11+idx]=[wallX,cap(y+(n-1.5)*3.4,5,95)]});
+  fk.wall=true;
+ }
+ [7,8,10].forEach((idx,n)=>{
+  const tx=cap(x+fk.dir*(depth>58?13:8),4,96),ty=cap(39+n*11,5,95);
+  g.to[s*11+idx]=[tx,ty];
+ });
+ g.owner=k;g.side=s;g.carrier=s*11+k;g.setPiece='FALTA';
+ g.duration=1250;g.elapsed=0;
+ g.pending={actor:kicker,who:s,msg:kicker.name+' vai até a bola e prepara a cobrança.',kind:'Preparação'};
+ setFreeKickNotice('COBRANÇA DE FALTA',kicker.name+' posiciona a bola. A barreira está sendo formada.','setup');
+ $('play').innerHTML='<div><small>'+g.t+'′ · '+g.clubs[s].name+' · PREPARAÇÃO</small><b>'+kicker.name+' posiciona a bola para a cobrança.</b></div>';
+}
+function executeFreeKick(g){
+ const fk=g.freeKick;if(!fk)return;
+ const s=fk.side,other=1-s,k=fk.kicker,player=g.names[s][k],spot=fk.spot,dir=fk.dir;
+ const depth=dir===1?spot[0]:100-spot[0],goalkeeper=g.names[other][0];
+ g.from=g.to.map(pt=>pt.slice());g.ball=spot.slice();g.shot=false;g.setPiece='FALTA';
+ const direct=depth>67&&Math.abs(spot[1]-50)<29&&Math.random()<.62;
+ if(direct){
+  g.shot=true;g.shots[s]++;
+  const accuracy=cap(.22+(player.ovr-goalkeeper.ovr)*.009+(player.fit-75)*.002,.08,.48);
+  const scored=Math.random()<accuracy,targetX=dir===1?100:0,targetY=cap(50+(spot[1]-50)*.25+rand(13)-6,40,60);
+  g.dest=[targetX,targetY];g.to=g.from.map(pt=>pt.slice());
+  if(scored){
+   g.score[s]++;g.restart=true;g.side=other;g.owner=9;fk.outcome='goal';
+   g.pending={actor:player,who:s,msg:'GOL! '+player.name+' marca na cobrança de falta!',kind:'Gol'};
+   g.events.unshift([g.t,'Gol de falta de '+player.name,player.id,s]);
+  }else{
+   g.side=other;g.owner=0;g.restart=false;g.to[other*11]=[dir===1?97:3,targetY];fk.outcome='save';g.saved[other]++;
+   g.pending={actor:goalkeeper,who:other,msg:goalkeeper.name+' defende a cobrança de falta de '+player.name+'.',kind:'Defesa'};
+   g.events.unshift([g.t,'Cobrança de falta defendida por '+goalkeeper.name]);
+  }
+  g.duration=1150;g.elapsed=0;
+  setFreeKickNotice('COBRANÇA!',player.name+' bate direto para o gol.','kick');
+ }else{
+  const candidates=[];
+  for(let i=1;i<11;i++){
+   if(i===k)continue;
+   const pos=g.from[s*11+i],forward=dir===1?pos[0]:100-pos[0],role=g.names[s][i].role;
+   const score=forward*.38+(role==='ATA'?18:role==='MEI'?12:role==='LAT'?4:0)-Math.abs(pos[1]-50)*.18+Math.random()*5;
+   candidates.push({i,pos,score});
+  }
+  const receiver=candidates.sort((a,b)=>b.score-a.score)[0]||{i:k===9?8:9,pos:spot};
+  g.owner=receiver.i;g.side=s;g.dest=receiver.pos.slice();g.to=shape(g.dest[0],g.dest[1],s,receiver.i);
+  fk.outcome='pass';fk.receiver=receiver.i;g.carrier=s*11+receiver.i;
+  g.pending={actor:player,who:s,msg:player.name+' cobra a falta e levanta a bola para '+g.names[s][receiver.i].name+'.',kind:'Cobrança'};
+  g.events.unshift([g.t,'Falta cobrada por '+player.name+' para '+g.names[s][receiver.i].name]);
+  g.duration=1050;g.elapsed=0;
+  setFreeKickNotice('FALTA COBRADA',player.name+' coloca a bola em jogo.','kick');
+ }
+}
+function completeFreeKick(g){
+ const fk=g.freeKick;if(!fk)return;
+ g.ball=g.dest.slice();g.from=g.to.map(pt=>pt.slice());
+ g.freeKick=null;g.setPiece='';g.cardDisplay='';
+ if(fk.outcome==='goal'){g.shot=false;g.restart=true}
+ else if(fk.outcome==='save'){g.shot=false;g.restart=false}
+ else if(fk.outcome==='pass'){g.shot=false;g.restart=false}
 }
 function tick(){
  if(modal.open||game.paused)return;
@@ -471,10 +569,18 @@ function tick(){
    const cardRoll=Math.random();
    if(corner){kind='Escanteio';msg='Escanteio para '+a.name;tx=dir===1?94:6;ty=y<50?4:96;g.setPiece='ESCANTEIO'}
    else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name+' converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
-   else{kind='Falta';msg='Falta em '+p.name;tx=cap(x+dir*5,7,93);ty=cap(y+rand(9)-4,7,93);g.setPiece='FALTA';}
-   if(!penalty&&cardRoll<.10){kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);}
-   else if(!penalty)g.events.unshift([g.t,msg]);
-   g.owner=k;g.side=s;g.to=shape(tx,ty,s,k);actor=p;who=s;
+   else{
+    kind='Falta';msg='Falta em '+p.name;tx=x;ty=y;g.setPiece='FALTA';
+    g.freeKick={stage:'whistle',side:s,kicker:k,spot:[x,y],dir,offender:p,card:null};
+   }
+   if(!penalty&&cardRoll<.10){
+    kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);
+    if(g.freeKick)g.freeKick.card=kind;
+   }else if(!penalty)g.events.unshift([g.t,msg]);
+   g.owner=k;g.side=s;
+   if(g.freeKick){g.to=g.from.map(pt=>pt.slice());tx=x;ty=y}
+   else g.to=shape(tx,ty,s,k);
+   actor=p;who=s;
  }else{
    const options=[];
    for(let i=1;i<11;i++){
@@ -504,15 +610,20 @@ function tick(){
  }
  g.previous=g.sender;g.carrier=g.side*11+g.owner;g.dest=[tx,ty];g.pending={msg,actor,who,kind};
  let dist=Math.hypot(tx-g.ball[0],(ty-g.ball[1])*.65);
- g.duration=g.shot?1110:cap(1000+dist*19,1150,1880);
+ g.duration=g.freeKick?720:(g.shot?1110:cap(1000+dist*19,1150,1880));
  $('half').textContent=g.t<=45?'1º tempo':'2º tempo';
  if(!g.ctx)announce(g)
 }
 function announce(g){
  if(!g.pending)return;let {actor,who,msg,kind}=g.pending;g.pending=null;
  $('score').textContent=g.score.join(' – ');
- $('play').innerHTML=`${portrait(actor,41,g.clubs[who])}<div><small>${g.t}′ · ${g.clubs[who].name} · ${kind}</small><b>${msg}</b></div>`;
- $('celebrate').textContent=kind==='Gol'?'⚽ G O L • '+actor.name:g.t===45?'INTERVALO · TROCA DE LADO':'';
+ $('play').innerHTML=portrait(actor,41,g.clubs[who])+'<div><small>'+g.t+'′ · '+g.clubs[who].name+' · '+kind+'</small><b>'+msg+'</b></div>';
+ if(kind==='Falta')setFreeKickNotice('ÁRBITRO ASSINALA FALTA',msg,'whistle');
+ else if(kind==='Preparação')setFreeKickNotice('COBRANÇA DE FALTA',msg,'setup');
+ else if(kind==='Cobrança')setFreeKickNotice('COBRANÇA!',msg,'kick');
+ else if(kind==='Gol')$('celebrate').textContent='⚽ G O L • '+actor.name;
+ else if(g.t===45)$('celebrate').textContent='INTERVALO · TROCA DE LADO';
+ else if(!g.freeKick)$('celebrate').textContent='';
  liveTab(g.view)
 }
 function liveTab(v){
