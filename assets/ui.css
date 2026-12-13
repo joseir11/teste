@@ -1,0 +1,47 @@
+/* Farofa — interface editorial esportiva */
+body:not(.playing){--blue:#286b87;--ink:#192f3c;--muted:#657782;--edge:#e4eaed;--dock:calc(76px + env(safe-area-inset-bottom));background:#e7ecef;max-height:none;margin:0;color:var(--ink)}
+body:not(.playing) #app.shell{background:#f3f6f7;box-shadow:none;max-width:720px;border-radius:0}
+body:not(.playing) nav#nav:not([hidden]){max-width:696px;width:calc(100% - 24px);height:calc(100% - 10px);background:#ffffffed;border:1px solid #e5ebee;border-radius:22px;box-shadow:0 6px 28px #243c4820;backdrop-filter:blur(16px);grid-template-columns:repeat(5,1fr)}
+body:not(.playing) #nav button{color:#647783;font-weight:650;gap:4px}
+body:not(.playing) #nav button.active{color:#286b87;background:#eaf2f5}
+body:not(.playing) #nav svg{filter:none;fill:none;stroke-width:1.7}
+body:not(.playing) .screen{background:none;padding:18px 20px calc(var(--dock) + 24px);gap:16px}
+body:not(.playing) .screen0{height:auto;min-height:100%;grid-template-rows:none;align-content:start}
+body:not(.playing) .welcome{color:#192f3c;padding:4px 0 12px}
+body:not(.playing) .coach{font-size:17px;font-weight:750}
+body:not(.playing) .coach .avatar{width:44px;height:44px;box-shadow:none}
+body:not(.playing) .welcome>:not(.coach){background:#fff;border:1px solid #e4eaed;width:40px;height:40px}
+body:not(.playing) .myClub{background:none;border:0;box-shadow:none;padding:0 0 10px;font-size:23px}
+body:not(.playing) .myClub .crest{width:48px!important;height:48px!important}
+body:not(.playing) .myClub>svg{background:#e6edf0}
+body:not(.playing) .gamecard{display:block;min-height:0;background:white;border:1px solid #e5ebee;border-radius:24px;box-shadow:0 9px 26px #253e4d0b;overflow:hidden;margin:0}
+body:not(.playing) .gameTitle{color:#203b4a;text-shadow:none;text-align:left;padding:18px 20px 0}
+body:not(.playing) .gameTitle h2{font-size:16px;letter-spacing:-.3px}
+body:not(.playing) .gameTitle small{font-size:11px;color:#75858d}
+body:not(.playing) .gamePaper{background:none;box-shadow:none;border:0;display:grid;grid-template-rows:auto;gap:18px;padding:22px 18px 18px;margin:0}
+body:not(.playing) .pair .crest{width:65px!important;height:65px!important;filter:none}
+body:not(.playing) .pair>span{font-size:22px;color:#9baab2}
+body:not(.playing) .badgeTeam strong{font-size:15px;font-weight:750}
+body:not(.playing) .gameData button{font-size:12px;color:#334d5a}
+body:not(.playing) .gameData svg{color:#638491;width:20px;height:20px}
+body:not(.playing) .gamePaper .primary{background:#286b87;border-radius:14px;height:44px;font-size:14px;box-shadow:none}
+body:not(.playing) .shortcuts{gap:12px}
+body:not(.playing) .shortcuts button{background:transparent;border:0;box-shadow:none;padding:4px 0;gap:8px;font-size:11px;font-weight:650}
+body:not(.playing) .shortcuts svg{width:46px;height:46px;padding:12px;background:#fff;border:1px solid #e5ebee;border-radius:16px;color:#286b87;fill:none;stroke-width:1.7;box-shadow:0 4px 12px #263e4c0b}
+body:not(.playing) .bar{color:#203b4a;min-height:48px}
+body:not(.playing) .screen .card,body:not(.playing) .screen .stat{background:white;border:1px solid #e5ebee;box-shadow:0 5px 20px #263e4c09;border-radius:20px}
+body:not(.playing) .screen .balance{background:#eaf1f4;color:#203b4a;box-shadow:none}
+body:not(.playing) .screen .balance small{color:#657782}
+body:not(.playing) .screen .target,body:not(.playing) .screen .bulletin,body:not(.playing) .screen .entry{background:#fff;box-shadow:none;border-bottom:1px solid #e8edef;border-radius:10px}
+body:not(.playing) .screen .seg{background:#e8eef1}
+body:not(.playing) .screen .seg .sel,body:not(.playing) .screen .tabs .active{background:#286b87;color:white}
+body:not(.playing) .primary{background:#286b87;box-shadow:none}
+body:not(.playing) .soft{background:#eaf2f5;color:#286b87}
+body:not(.playing) .screen button{transition:background .18s,transform .18s,box-shadow .18s;touch-action:manipulation}
+body:not(.playing) .screen button:active{transform:scale(.97)}
+body:not(.playing) .screen button:focus-visible{outline:2px solid #286b87;outline-offset:3px}
+body:not(.playing) .homeMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 0 6px}
+.homeMetrics>div{border-left:1px solid #dce5e9;padding-left:12px}.homeMetrics>div:first-child{border:0;padding-left:0}.homeMetrics strong{font-size:23px;letter-spacing:-1px;display:block}.homeMetrics small{font-size:11px}
+body:not(.playing) .screen0 .news{padding:14px}.screen0 .news .story{height:100px}
+@media(min-width:660px){body:not(.playing) .screen{padding-left:32px;padding-right:32px}}
+@media(prefers-reduced-motion:reduce){body:not(.playing) .screen button{transition:none}}
