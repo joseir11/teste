@@ -1,32 +1,33 @@
-name: Football source audit
+name: Football source import
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '25 7 * * 1'
   push:
     paths:
       - '.github/workflows/football-source.yml'
+      - 'scripts/football.cjs'
 permissions:
   contents: read
 jobs:
-  audit:
+  import:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Inspect dataset
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          mkdir -p audit
-          gh api repos/BrazilianFootball/Data > audit/repository.json
-          branch=$(jq -r .default_branch audit/repository.json)
-          gh api "repos/BrazilianFootball/Data/git/trees/$branch?recursive=1" > audit/tree.json
-          jq -r '.tree[] | select(.type=="blob") | .path' audit/tree.json > audit/files.txt
-          grep -Ei '202[56].*(csv|json|parquet)$' audit/files.txt | head -100 || true
-          grep -Ei '\.(csv|parquet|json)$' audit/files.txt | cut -d/ -f1-3 | sort | uniq -c | head -100
-          gh api repos/BrazilianFootball/Data/readme --jq .content | base64 -d > audit/README.md
-          head -150 audit/README.md
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/checkout@v4
         with:
-          name: football-source-audit
-          path: audit/
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: BrazilianFootball/Data
+          path: source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /results/processed/Serie_[ABC]_2026_games.json
+      - run: node scripts/football.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-2026
+          path: football-2026.json
+          if-no-files-found: error
