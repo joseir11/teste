@@ -452,7 +452,7 @@ function paint(g,t){
  ctx.save();ctx.translate(x,y-5-Math.sin(Math.PI*u)*(g.shot?17:1.2));ctx.rotate(u*12);ctx.fillStyle='white';ctx.strokeStyle='#132944';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#102137';ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
  if(g.freeKick&&g.freeKick.stage==='setup'){
   ctx.save();ctx.strokeStyle='#fff3a6';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#fff6bd';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('BOLA DA FALTA',x,y-26);ctx.restore();
+  ctx.restore();
  }
  if(g.freeKick&&g.freeKick.stage==='flight'){
   const [tx,ty]=proj(g.dest[0],g.dest[1]);ctx.save();ctx.strokeStyle='#fff2a5';ctx.lineWidth=2;ctx.setLineDash([8,7]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);ctx.restore();
@@ -463,7 +463,7 @@ function paint(g,t){
   const label=g.freeKick.stage==='whistle'?'APITO DO ÁRBITRO · JOGO INTERROMPIDO':g.freeKick.stage==='setup'?'COBRADOR POSICIONA A BOLA':'COBRANÇA EM ANDAMENTO';
   ctx.save();ctx.fillStyle='#071b2be8';ctx.strokeStyle='#f1d37a';ctx.lineWidth=2;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(390,94,420,34,8);else ctx.rect(390,94,420,34);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff4c6';ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.fillText(label,600,116);ctx.restore();
- }else if(g.setPiece){ctx.fillStyle='#fff4a8';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(g.setPiece,600,125)}
+ }
  ctx.restore()
 }
 function frame(now){
@@ -516,8 +516,8 @@ function prepareFreeKick(g){
  });
  g.owner=k;g.side=s;g.carrier=s*11+k;g.setPiece='FALTA';
  g.duration=1750;g.elapsed=0;
- g.pending={actor:kicker,who:s,msg:kicker.name+' vai até a bola e prepara a cobrança.',kind:'Preparação'};
- setFreeKickNotice('COBRANÇA DE FALTA',kicker.name+' posiciona a bola. A barreira está sendo formada.','setup');
+ g.pending={actor:kicker,who:s,msg:kicker.name+' caminha até o ponto da infração e posiciona a bola.',kind:'Preparação'};
+ setFreeKickNotice('COBRANÇA DE FALTA',kicker.name+' chega ao ponto da infração e posiciona a bola.','setup');
  $('play').innerHTML='<div><small>'+g.t+'′ · '+g.clubs[s].name+' · PREPARAÇÃO</small><b>'+kicker.name+' posiciona a bola para a cobrança.</b></div>';
 }
 function executeFreeKick(g){
@@ -580,6 +580,17 @@ function tick(){
  const quality=q=>q.ovr*(.7+.003*q.fit);
  const strength=(power(a)-power(b))*.56+(a.mood-b.mood)*.06+(quality(p)-quality(B[2]))*.32;
  let msg,actor=p,who=s,kind='Passe',tx,ty;g.setPiece='';g.cardDisplay='';
+ let duel=null;
+ if(k>0&&!g.restart){
+  for(let j=1;j<11;j++){
+   const defender=B[j],pos=g.from[(1-s)*11+j];
+   if(!defender||!pos)continue;
+   const distance=Math.hypot((pos[0]-x)*1.02,(pos[1]-y)*.78);
+   if(distance<=8.5&&(!duel||distance<duel.distance))duel={player:defender,index:j,pos,distance};
+  }
+ }
+ const foulChance=duel?cap(.16+(8.5-duel.distance)*.065,.16,.38):0;
+ const foulNow=!!duel&&Math.random()<foulChance;
  g.shot=!g.restart&&k>0&&Math.hypot(100-depth,(50-y)*.65)<26&&Math.random()<.65+.08*plan;
  if(g.restart){
    g.restart=false;g.owner=9;tx=ty=50;actor=xi(a)[9];msg='Bola no centro';kind='Reinício';
@@ -592,30 +603,27 @@ function tick(){
    if(goal){g.score[s]++;msg='Gol de '+p.name+'!';kind='Gol';g.events.unshift([g.t,msg,p.id,s]);g.restart=true}
    else{tx+=dir*-4;g.saved[1-s]++;actor=B[0];who=1-s;kind='Defesa';msg=actor.name+' defende o chute de '+p.name;g.events.unshift([g.t,msg])}
    g.to[(1-s)*11]=[tx-dir*(goal?3: -1),goal?50:ty]
- }else if(Math.random()<.085){
-   const corner=Math.random()<.16,penalty=!corner&&depth>78&&Math.random()<.28;
+ }else if(foulNow){
+   const spot=[cap((x+duel.pos[0])*.5,4,96),cap((y+duel.pos[1])*.5,4,96)];
+   const takers=xi(a).map((player,index)=>({player,index})).filter(v=>v.index>0&&v.index!==k&&v.index!==0);
+   takers.sort((u,v)=>{
+    const score=q=>q.player.ovr+(q.player.role==='ATA'?18:q.player.role==='MEI'?14:q.player.role==='LAT'?5:0);
+    return score(v)-score(u);
+   });
+   const taker=takers[0]||{player:p,index:k};
    const cardRoll=Math.random();
-   if(corner){kind='Escanteio';msg='Escanteio para '+a.name;tx=dir===1?94:6;ty=y<50?4:96;g.setPiece='ESCANTEIO'}
-   else if(penalty){kind='Pênalti';tx=dir===1?91:9;ty=50;g.setPiece='PÊNALTI';let scored=Math.random()<cap(.68+(quality(p)-quality(B[0]))*.006,.48,.88);if(scored){g.score[s]++;msg='GOOOL! '+p.name+' converte o pênalti';g.events.unshift([g.t,msg,p.id,s]);g.restart=true;kind='Pênalti convertido'}else{msg='Pênalti defendido pelo goleiro';g.saved[1-s]++;g.events.unshift([g.t,msg]);g.restart=true;kind='Pênalti defendido'}}
-   else{
-    kind='Falta';msg='Falta em '+p.name;tx=x;ty=y;g.setPiece='FALTA';
-    const takers=xi(a).map((player,index)=>({player,index})).filter(v=>v.index>0&&v.index!==k);
-    takers.sort((u,v)=>{
-     const score=q=>q.player.ovr+(q.player.role==='ATA'?18:q.player.role==='MEI'?14:q.player.role==='LAT'?5:0);
-     return score(v)-score(u);
-    });
-    const taker=takers[0]||{player:p,index:k};
-    g.freeKick={stage:'whistle',side:s,kicker:taker.index,spot:[x,y],dir,offender:p,taker:taker.player,card:null};
-    g.events.unshift([g.t,'Falta marcada em '+p.name]);
-   }
-   if(!penalty&&cardRoll<.10){
-    kind=cardRoll<.018?'Cartão vermelho':'Cartão amarelo';g.cardDisplay=kind;msg=kind+' para '+p.name;g.events.unshift([g.t,msg]);
-    if(g.freeKick)g.freeKick.card=kind;
-   }else if(!penalty&&!g.freeKick)g.events.unshift([g.t,msg]);
-   g.owner=k;g.side=s;
-   if(g.freeKick){g.to=g.from.map(pt=>pt.slice());tx=x;ty=y}
-   else g.to=shape(tx,ty,s,k);
-   actor=p;who=s;
+   let card=null;
+   if(cardRoll<.012)card='Cartão vermelho';
+   else if(cardRoll<.14)card='Cartão amarelo';
+   g.freeKick={stage:'whistle',side:s,kicker:taker.index,spot,dir,offender:duel.player,taker:taker.player,card};
+   g.setPiece='FALTA';g.cardDisplay=card||'';
+   g.from=g.from.map(pt=>pt.slice());g.to=g.from.map(pt=>pt.slice());
+   g.ball=spot.slice();g.dest=spot.slice();
+   g.owner=k;g.side=s;tx=spot[0];ty=spot[1];
+   kind=card||'Falta';
+   msg=card?card+' para '+duel.player.name+' · falta em '+p.name:'Falta de '+duel.player.name+' em '+p.name;
+   actor=card?duel.player:p;who=card?1-s:s;
+   g.events.unshift([g.t,msg]);
  }else{
    const options=[];
    for(let i=1;i<11;i++){
