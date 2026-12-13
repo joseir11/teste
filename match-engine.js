@@ -325,7 +325,7 @@
    if(state.finished)return {finished:true,score:state.score.slice()};
    if(state.minute>=90){state.finished=true;return {finished:true,score:state.score.slice()}}
    if(state.minute===45&&!state.halfTime){
-    state.halfTime=true;state.possessionTeam=1;state.carrier=6;state.ball=[50,50];
+    state.halfTime=true;state.possessionTeam=1;state.carrier=6;state.pendingRestart=1;state.ball=[50,50];
     const from=copy(state.positions),to=allBase(46);to[17]=[51.6,50];
     state.positions=copy(to);log('INTERVALO. As equipes trocaram de lado.');
     return makeAction(from,to,[50,50],[50,50],2100,eventData(1,'Intervalo','Intervalo. Os times trocaram de lado e mudaram a direção do ataque.',players[1][6]));
