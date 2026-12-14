@@ -26,13 +26,13 @@ globalThis.Farofa = (() => {
  function equipe(c,id,random,r){
    const plano=c.plano&&Object.prototype.hasOwnProperty.call(r.planos,c.plano)?c.plano:Object.keys(r.planos)[Math.floor(random()*Object.keys(r.planos).length)];
    const [linha,pressao,vertical,largura]=r.planos[plano];
-   const contexto=((c.chem??78)-78)*.09+((c.mood??80)-80)*.08+((c.aproveitamento??50)-50)*.075+(id?0:r.mando)+(random()-.5)*r.variacao;
+   const contexto=0;
    return {plano,linha,pressao,vertical,largura,contexto};
  }
  function atleta(p={},c,contexto,rand){
    const energia=clamp((p.fit??c.fit??92)/100,.25,1);
-   const nivel=(p.ovr??c.ovr??72)+contexto+((p.morale??78)-78)*.1+Math.min(2,(p.games||0)*.04)+(rand()-.5)*6;
-   return {energia,nivel,skill:p.skill||{},yellow:0,off:false};
+   const nivel=(p.ovr??c.ovr??72)+contexto+((p.morale??78)-78)*.1+Math.min(2,(p.games||0)*.04);
+   return {energia,nivel,skill:p.skill||{},yellow:0,off:false,personalidade:{ousadia:rand(),paciencia:rand(),adaptacao:rand()},moral:p.morale??78,memoria:{}};
  }
  function nota(a,k){return clamp(a.nivel+(a.skill[k]||0)*1.8-(1-a.energia)*26,24,99)}
  function disciplina(a,severity,rand,r){
@@ -40,5 +40,16 @@ globalThis.Farofa = (() => {
    if(severity>1-r.amarelo){a.yellow++;return a.yellow>1?'SEGUNDO AMARELO':'AMARELO'}
    return '';
  }
- return {config,clubes,equipe,atleta,nota,disciplina};
+ function clima(rand,forced){
+ const tipos=['seco','nublado','chuva leve','chuva forte','alagado'];
+ const u=rand(), tipo=tipos.includes(forced)?forced:u<.43?tipos[0]:u<.75?tipos[1]:u<.91?tipos[2]:u<.985?tipos[3]:tipos[4];
+ const perfis={seco:[1,1,1],nublado:[1,1,1],'chuva leve':[1.08,.96,1.15],'chuva forte':[.94,.88,1.35],alagado:[.67,.76,1.65]};
+ const [bola,tracao,erro]=perfis[tipo];return {tipo,bola,tracao,erro};
+ }
+ function decidir(a,alternativas,rand){
+  const validas=alternativas.filter(x=>Number.isFinite(x.valor));
+  if(!validas.length)return null;
+  return validas.map(x=>({...x,utilidade:x.valor+(a.personalidade.ousadia-.5)*(x.risco||0)+(rand()-.5)*.35})).sort((x,y)=>y.utilidade-x.utilidade)[0];
+ }
+ return {config,clubes,equipe,atleta,nota,disciplina,clima,decidir};
 })();
