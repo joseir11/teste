@@ -463,13 +463,12 @@ let minute=-1,span=0,from=[],to=[],start=[],target=[],kickAt,arrival,scored,kind
 const phases=Array(26).fill(0),heading=Array.from({length:26},(_,n)=>n>11?pi:0);
 const world=([x,y])=>[(x-100)*1.05,(y-50)*.68];
 const pl=()=>game,current=t=>({segment:minute,notice:scored&&t>=arrival?'GOL!':''});
-function fraction(t){return cl(t/span)}
+// Keep each runner's velocity across touches. Blend into the next run over a short stride.
+let velocity=[],incoming=[],foot,contactPoint,follow,tracking;
 function pos(n,t){
- let a=from[n],b=to[n],f=fraction(t);
- let q=smooth(f/.93);
- if(n===live.sender+1)q=smooth((f-.115)/.82);
- if(n===live.carrier+1)q=smooth(f/.865);
- return [mix(a[0],b[0],q),mix(a[1],b[1],q)]
+ let a=from[n],v=velocity[n],u=incoming[n],r=cl(t/span),w=min(.24,span*.26);
+ let carry=t<=0?t:t<w?t*(1-t/w)**2:0;
+ return [a[0]+v[0]*r*span+(u[0]-v[0])*carry,a[1]+v[1]*r*span+(u[1]-v[1])*carry]
 }
 function dir(n,t){
  let a=pos(n,t-.045),b=pos(n,t+.045),x=b[0]-a[0],y=b[1]-a[1],d=hypot(x,y);
@@ -484,10 +483,17 @@ function sample(n,t){
  let yaw=no(n)===1&&n<=22?(n<=11?0:pi):hypot(b[0]-a[0],b[1]-a[1])<.5?near:turn(angle(b[1]-a[1],b[0]-a[0]),near,.12);
  return turn(heading[n],yaw,smooth(t/.29))
 }
+function atFoot(n,t){
+ let [x,y]=pos(n,t);
+ return [x+(n<=11?.68:-.68),y,.12]
+}
 function ball(t){
- let r=cl((t-kickAt)/(arrival-kickAt)),q=r+(live.shot?.08:.26)*r*(1-r);
- let d=hypot(target[0]-start[0],target[1]-start[1]);
- return [mix(start[0],target[0],q),mix(start[1],target[1],q),mix(start[2],target[2],q)+sin(pi*q)*(live.shot?.43:d>24?2.38:d>15?.72:.15)]
+ if(foot&&t<=kickAt)return atFoot(foot,t);
+ if(follow&&t>=arrival)return atFoot(follow,t);
+ let a=foot?atFoot(foot,kickAt):start,b=contactPoint;
+ let r=cl((t-kickAt)/(arrival-kickAt)),q=r+.055*r*(1-r);
+ let d=hypot(b[0]-a[0],b[1]-a[1]);
+ return [mix(a[0],b[0],q),mix(a[1],b[1],q),mix(a[2],b[2],q)+sin(pi*q)*(live.shot?.43:d>24?2.38:d>15?.72:.15)]
 }
 function syncPlay(){
  if(minute===live.t)return;
@@ -496,11 +502,17 @@ function syncPlay(){
  }
  let first=minute<0,reset=live.visualKind==='Reinício'||first;
  minute=live.t;span=cl(live.duration/1000,.82,3.6);game.end=span;
- kickAt=min(.21,span*.14);arrival=span*.90;
+ kickAt=min(.105,span*.085);arrival=live.shot?span*.90:span-min(.105,span*.08);
  kind=live.visualKind||'Passe';scored=kind==='Gol';
  start=[...world(live.ball),reset?.12:target[2]??.12];target=[...world(live.dest),.12];
  let sender=live.sender+1,receiver=live.carrier+1,d=sender<=11?1:-1;
  from=reset?[null,...live.from.map(world)]:to.slice(0,23);to=[null,...live.to.map(world)];
+ if(reset)tracking=null;
+ foot=no(sender)!==1&&kind!=='Reinício'?sender:0;
+ follow=!live.shot&&kind!=='Reinício'?receiver:0;
+ if(kind==='Reinício')from[sender]=to[sender]=[start[0]-d*.68,start[1]];
+ if(reset&&foot)from[foot]=[start[0]-d*.68,start[1]];
+ if(follow)to[receiver]=[target[0]-(receiver<=11?.68:-.68),target[1]];
  if(live.shot){
  target[2]=[.22,1.36,.83,1.91,.42][(minute+sender)%5];
  if(scored)target[0]+=d*.61;
@@ -521,6 +533,14 @@ function syncPlay(){
  game.actions[receiver].push({kind:'dive',t:arrival-.37,style,dir:dy*d>0?1:-1,point:target,save:!scored});
  if(scored){game.actions[sender].push({kind:'goal',t:arrival});game.logs.push({t:arrival,s:'GOL!'})}
  }
+ incoming=reset?[]:velocity;
+ velocity=[null];
+ for(let n=1;n<=25;n++){
+ let v=[(to[n][0]-from[n][0])/span,(to[n][1]-from[n][1])/span];
+ velocity[n]=v;
+ if(reset)incoming[n]=v
+ }
+ contactPoint=follow?atFoot(follow,arrival):target;
  spriteCache.clear()
 }
 
@@ -710,10 +730,11 @@ function draw(){
  let b=ball(T),p=pl(),portrait=W/H<1.28;
  A=cos([.07,.74,.91][cam]);B=sin([.07,.74,.91][cam]);
  S=min(W/(W/H<1.28?22:31),H/16.5);
- X=0;Y=0;let weightSum=0;
- for(let j=-9;j<=9;j++){let time=cl(T+.032+j*min(.042,span*.031),0,p.end);
- let pt=ball(time),weight=10-abs(j);X+=pt[0]*weight;Y+=pt[1]*weight;weightSum+=weight}
- X=X/weightSum;Y=Y/weightSum;
+ // Follow the play continuously, including across the minute boundary.
+ let clock=live.motionTime||0;
+ let blend=tracking?1-Math.exp(-max(0,clock-tracking.clock)/68):1;
+ X=mix(tracking?.x??b[0],b[0],blend);Y=mix(tracking?.y??b[1],b[1],blend);
+ tracking={clock,x:X,y:Y};
  if(cam===1){
  // At a corner keep the box in view instead of centering the stands.
  X=cl(X,portrait?-100.8:-98.8,portrait?-4.2:-6.2);
@@ -756,7 +777,7 @@ let lastDraw=-1,lastCam=-1;
 return function render(t,force=false){
  let mode=cv.closest('.match.wide')?0:1;
  let elapsed=live.motionTime||0;
- if(!force&&lastCam===mode&&minute===live.t&&(live.reduced||elapsed-lastDraw<30&&t<.9))return;
+ if(!force&&lastCam===mode&&minute===live.t&&(live.reduced||elapsed>=lastDraw&&elapsed-lastDraw<15*live.speed&&t<.97))return;
  lastCam=cam=mode;lastDraw=elapsed;
  syncPlay();T=t*span;
  let w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;
