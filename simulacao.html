@@ -14,8 +14,8 @@
 <footer><div class="tabs"><button id="newgame">Nova partida</button><button id="replay">Rever jogo</button><button id="next">Próximo chute</button><button id="sound">Som off</button></div><p id="status"></p></footer>
 <section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><aside><select id="plan0" aria-label="Tática do Paysandu"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select><select id="plan1" aria-label="Tática do Remo"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select></aside><small id="info"></small><small>As táticas entram em vigor ao tocar em Nova partida.</small><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div><div id="s0"></div><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></section>
 </main>
-<script src="motor/regras.js?v=career10"></script>
-<script src="motor/motor.js?v=career10"></script>
+<script src="motor/regras.js?v=career11"></script>
+<script src="motor/motor.js?v=career11"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,hypot,abs,min,max,round,floor}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>f*f*(3-2*f);
@@ -56,7 +56,7 @@ for(let i=0;i<2;i++){
  for(let j=0;j<14;j++){terrace.fillStyle='#929baa';terrace.fillRect(x,i*147+j*10,19,3)}}
  terrace.fillStyle='#20283b';terrace.fillRect(0,115+i*147,1680,31);
  terrace.font='italic 900 21px Arial';terrace.textAlign='center';
- for(let j=0;j<8;j++){let x=210*j+26;terrace.fillStyle=j<4?'#1176cc':'#192653';terrace.fillRect(x,116+i*147,179,28);terrace.fillStyle='#fff';terrace.fillText(j<4?'PAYSANDU':'REMO',x+91,138+i*147)}
+ for(let j=0;j<8;j++){let x=210*j+26;terrace.fillStyle=j<4?'#1176cc':'#192653';terrace.fillRect(x,116+i*147,179,28);terrace.fillStyle='#fff';terrace.fillText(j<4?'FAROFA':'MANAGER',x+91,138+i*147)}
 }
 function boards(x,y,u,v,count=10){
  let a=P(x,y),b=P(x+u,y+v);
@@ -171,7 +171,7 @@ function buildSprite(n,t){
 
  let [x,y]=pos(n,t),[vx,vy,speed]=dir(n,t),yaw=angle(vy,vx),ph=motion(n,t),cycle=ph*2*pi,r=cl(speed/4.8),run=cl(speed/1.8),keeper=n<=22&&no(n)===1,head=false;
  let p=pl(),actions=p.actions[n],near=(kind,w)=>actions.find(v=>v.kind===kind&&abs(t-v.t)<w&&current(t).segment===current(v.t).segment),
- nod=near('header',.44),sliding=near('slide',1.24),hit=near('kick',.42),got=near('get',.3),save=near('dive',1.2),scored=near('goal',2),
+ throwing=near('throw',.65),nod=near('header',.44),sliding=near('slide',1.24),hit=near('kick',.42),got=near('get',.3),save=near('dive',1.2),scored=near('goal',2),
  contact=p.touch.find(k=>k[2]===n&&t>=k[0]-.2&&t<=k[1]+.2),shot=save?save.t:-5,dt=hit?t-hit.t:99,
  wind=pulse(dt,-.39,-.15,0),strike=pulse(dt,-.145,.045,.32),swing=pulse(dt,-.04,.13,.39),
  prep=smooth((dt+.32)/.21)*smooth((.33-dt)/.16),receive=got?pulse(t-got.t,-.2,0,.26):0,jump=nod?pulse(t-nod.t,-.34,-.03,.34):0,
@@ -285,6 +285,7 @@ const skin=[0,0xa85739,0x935233,0xfbaf72,0xcd7848,0x884328,0xf8ae79,0xffc286,0x8
  hand=blend(hand,target,hit);el=blend(el,blend(root,target,.51),hit*.92)
  }
  el=blend(el,[-.477,k*.285,.242],tackle);hand=blend(hand,[-.53,k*.403,.069],tackle);
+ if(throwing){let liftThrow=pulse(t-throwing.t,-.6,-.15,.45);el=blend(el,[lean-.12,k*.22,shoulder+.25],liftThrow);hand=blend(hand,[lean+.22,k*.13,shoulder+.62],liftThrow)}
  tube(root,el,.073,.051,skin);tube(el,hand,.06,.039,skin);tube(root,blend(root,el,.62),.098,.086,shirt);oval3(hand,.051,.052,keeper?.099:.068,keeper?0xffffff:skin)
  }
  mesh(waist,chest,[[-.095,.128,.17],[0,.14,.175],[.18,.129,.154],[.53,.138,.182],[.83,.152,.211],[.98,.132,.214],[1.11,.085,.115],[1.12,.003]],shirt,true,twist*3);
@@ -352,7 +353,7 @@ function pixelText(s,x,y,size,ink='#fff'){
  }}g.restore()
 }
 
-function draw(){
+function draw(){if(!game)return;
  let b=ball(T),p=pl(),portrait=W<H,now=current(T);
  A=cos([.07,.74,.91][cam]);B=sin([.07,.74,.91][cam]);
  S=min(W/(portrait?18:27),H/14)*[1,.59,1.02][cam];
@@ -430,14 +431,14 @@ function draw(){
  for(let n of activeIds){let [x,y]=pos(n,T);dot(x,y,n>11?'#ff7829':'#183bdf',z+2)}
  dot(b[0],b[1],'#fff',z+3);
  let role=n=>['','GOL','LAT','ZAG','ZAG','LAT','MEI','ATA','MEI','ATA','MEI','ATA'][no(n)];
- pixelText(role(atk)+' '+no(atk),rx/2,H-15*z,big);pixelText(role(def)+' '+no(def),W-rx/2,H-15*z,big)
+ let label=n=>career?.teams[team(n)]?.elenco[no(n)-1]?.name||role(n)+' '+no(n);g.font='bold '+max(10,7*z)+'px Arial';g.fillStyle='#fff';g.textAlign='center';g.fillText(label(atk),rx/2,H-9*z);g.fillText(label(def),W-rx/2,H-9*z)
  }else{
  let msg=done?'FIM DE JOGO':now.notice;
  if(msg){g.font='bold '+max(11,z*8)+'px Arial';g.textAlign='center';let w=msg.length*max(8,6*z)+24;box(W/2-w/2,H-25*z,w,21*z,'#11182be6');g.fillStyle='#fff';g.fillText(msg,W/2,H-11*z)}
  }
  if(!drag)$('input').value=1000*T/game.end;
  let stamp=v=>floor(v/60)+':'+String(floor(v)%60).padStart(2,'0');
- $('output').textContent=stamp(T)+' / 3:00';
+ $('output').textContent=stamp(T)+' / '+stamp(game.end);
  let [l,right]=now.stats,share=round(100*l[3]/(l[3]+right[3]||1));
  function row(id,label,a,b){let el=$(id),s='<b>'+a+'</b><span>'+label+'</span><b>'+b+'</b>';if(el.innerHTML!==s)el.innerHTML=s}
  row('#possession','Posse de bola',share+'%',100-share+'%');row('#passes','Passes certos',l[0]+'/'+l[2],right[0]+'/'+right[2]);row('#shots','Finalizações',l[1],right[1]);
