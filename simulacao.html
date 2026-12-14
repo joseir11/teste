@@ -14,8 +14,8 @@
 <footer><div class="tabs"><button id="newgame">Nova partida</button><button id="replay">Rever jogo</button><button id="next">Próximo chute</button><button id="sound">Som off</button></div><p id="status"></p></footer>
 <section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><aside><select id="plan0" aria-label="Tática do Paysandu"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select><select id="plan1" aria-label="Tática do Remo"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select></aside><small id="info"></small><small>As táticas entram em vigor ao tocar em Nova partida.</small><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div><div id="s0"></div><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></section>
 </main>
-<script src="motor/regras.js?v=career14"></script>
-<script src="motor/motor.js?v=career14"></script>
+<script src="motor/regras.js?v=career15"></script>
+<script src="motor/motor.js?v=career15"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,hypot,abs,min,max,round,floor}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>f*f*(3-2*f);
