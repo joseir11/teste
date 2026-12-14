@@ -7,13 +7,15 @@
 .stage.expand{position:fixed;inset:0;z-index:5}.numbers{background:#1b1b1d;border-radius:14px;margin:0 auto 16px;padding:10px 18px;font-size:13px;font-variant-numeric:tabular-nums}.numbers div{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;text-align:center;padding:4px}.numbers div>*:first-child{text-align:left}.numbers div>*:last-child{text-align:right}.numbers span{color:#bebec5}#newgame{background:#ff792b;color:#111}#status{color:#ff9c63}@media(orientation:landscape) and (max-height:560px){.numbers{display:none}}@media(max-width:390px){.tabs button{font-size:11px}}
 @media(max-width:440px){.tabs{display:grid;grid-template-columns:1fr 1fr}}@media(orientation:landscape) and (max-height:560px){footer{top:auto;bottom:53px;left:50%}.tabs button{font-size:10px;min-height:23px}}#sound[aria-pressed=true]{color:#ff8b39}
 @media(orientation:portrait){canvas.overview{height:min(63vw,48vh)}.stage:is(:fullscreen,.expand) canvas.overview{height:min(67vw,65vh)}}
-#clips{display:block;margin:5px auto 10px;background:#303033;color:white;font:600 13px system-ui;border-radius:8px;border:1px solid #535356;padding:8px 14px;width:100%;max-width:330px}</style>
-<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 07</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
+#clips{display:block;margin:5px auto 10px;background:#303033;color:white;font:600 13px system-ui;border-radius:8px;border:1px solid #535356;padding:8px 14px;width:100%;max-width:330px}aside{display:flex;justify-content:space-between;gap:8px}aside select{background:#29292e;border:1px solid #555;color:white;padding:8px;border-radius:8px;max-width:49%}.numbers small{display:block;text-align:center;margin:10px 0;color:#ccc}</style>
+<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 08</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
 <button id="pause" aria-label="Pausar"></button><button id="repeat" aria-label="Voltar oito segundos"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 <input type="range" min="0" max="1000" value="0" aria-label="Posição no lance"><output></output><button id="speed">1×</button><button id="view" aria-label="Alternar câmera" title="Alternar câmera">Equilibrada</button><button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
 <footer><div class="tabs"><button id="newgame">Nova partida</button><button id="replay">Rever jogo</button><button id="next">Próximo chute</button><button id="sound">Som off</button></div><p id="status"></p></footer>
-<section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div></section>
+<section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><aside><select id="plan0" aria-label="Tática do Paysandu"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select><select id="plan1" aria-label="Tática do Remo"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select></aside><small id="info"></small><small>As táticas entram em vigor ao tocar em Nova partida.</small><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div><div id="s0"></div><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></section>
 </main>
+<script src="motor/regras.js?v=08"></script>
+<script src="motor/motor.js?v=08"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,hypot,abs,min,max,round,floor}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>f*f*(3-2*f);
@@ -23,9 +25,9 @@ const turf=sheet(2860,1870);
 let soil=turf.createImageData(2860,1870);{const raw=soil.data;
 const blotch=Float32Array.from({length:720*470},()=>rnd()-.5);
 for(let y=0,off=0;y<1870;y++)for(let x=0;x<2860;x++){
- let row=floor((.79*x-.613*y)/75),col=floor((.613*x+.79*y)/112),
+ let row=floor((y-935)/(22*6.8)),
  grain=(rnd()+rnd()-1)*25+blotch[(y>>2)*720+(x>>2)]*17+blotch[(y>>4)*720+(x>>4)]*10,
- value=grain+(row&1)*15+(col&1)*4;
+ value=grain+(row&1)*15;
  raw[off++]=81+value;raw[off++]=125+value;raw[off++]=53+value*.84;raw[off++]=255
 }
 turf.putImageData(soil,0,0);soil=null;}
@@ -102,7 +104,9 @@ function pitch(){
 }
 function official(n,t){
  let [x,y]=pos(n,t),[u,v]=P(x,y),ref=n===23;
- let signal=game.logs.find(e=>e.t<=t&&t-e.t<1.32&&['FALTA','ESCANTEIO','GOL!','PRA FORA'].includes(e.s));
+ let card=ref&&game.logs.find(e=>e.t<=t&&t-e.t<1.6&&['AMARELO','VERMELHO','SEGUNDO AMARELO'].includes(e.s));
+ if(card){let [cx,cy]=P(x,y,2.3);box(cx,cy,max(6,S*.24),max(9,S*.35),card.s==='AMARELO'||card.s==='SEGUNDO AMARELO'&&t-card.t<.65?'#ffdd18':'#fc3030')}
+ let signal=game.logs.find(e=>e.t<=t&&t-e.t<1.32&&['FALTA','PÊNALTI','IMPEDIMENTO','LATERAL','ESCANTEIO','GOL!','PRA FORA'].includes(e.s));
  let up=signal&&(!ref?((x< -52.5)===(ball(signal.t)[0]<-52.5)):true);
  let sign=n===25?-1:1;
  if(ref&&up){
@@ -124,186 +128,15 @@ function goal(left=false){
 }
 const smooth=x=>ease(cl(x)),pulse=(x,a,b,c)=>smooth((x-a)/(b-a))*smooth((c-x)/(c-b)),angle=Math.atan2,turn=(a,b,v)=>a+angle(sin(b-a),cos(b-a))*v;
 const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20,limit=180*hz;
-const shape=[[0,0],[2,0],[28,-21],[25,-7],[25,7],[28,21],[39,0],[51,-17],[41,11],[52,0],[43,-10],[51,17]];
 let game;
 function simulate(key){
- let state=key,rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
- const tracks={},logs=[],frames=[],actions={},touch=[],stats=[Array(8).fill(0),Array(8).fill(0)],scores=[0,0];
- let actors=ids.map(n=>{tracks[n]=[];actions[n]=[];return {n,i:no(n),team:team(n),pace:6.25+rand()*1.35}});
- let time=0,half=1,owner,flight,hold=0,bx,by,bz,resetAt=0,next=0,phase=0,notice='',until=0,prevOwner=0,segment=0,dead=0,setPlay='',corner=0,lastSlide=-5;
- const crew=[23,24,25].map(n=>{tracks[n]=[];actions[n]=[];return {n,x:-56,y:n===23?6:n===24?-35.3:35.3,face:0,phase:0}});
- function awardCorner(dir,y){
- resetAt=time+1.25;corner=y<0?-1:1;next=flight.side;flight.out=true;
- flight.exit=[dir>0?.8:-105.8,corner*(6+rand()*4)];flight.hit=[bx,by,bz];record('DESVIO',1.25)
- }
- function setupCorner(){
- segment++;resetAt=0;let d=actors[next*11].d,end=d>0?0:-105;
- let taker=actors[next*11+(corner*d<0?6:10)];
- for(let a of actors){
- let attacking=a.team===next;
- let far=attacking&&a.i<5,dist=far?37+a.i*4:attacking?6+rand()*8:5+rand()*7;
- a.x=end-d*dist;a.y=cl((a.i-6)*3+(attacking?-1:1),-20,20);
- if(a.i===1){a.x=end-d*(attacking?99:1.3);a.y=attacking?0:corner}
- a.face=angle(corner*34-a.y,end-a.x);a.u=a.v=0
- }
- take(taker);bx=end-d*.38;by=corner*33.55;bz=.12;taker.x=end-d*.42;taker.y=corner*33.95;taker.face=angle(-by,-d*9);
- dead=time+1.42;setPlay='corner';corner=0;stats[next][5]++;record('ESCANTEIO',1.42)
- }
- function crossBall(){
- let a=owner,d=a.d,end=d>0?0:-105,side=a.team;
- let targets=actors.filter(b=>b.team===side&&b!==a&&b.i>5).sort((l,r)=>hypot(l.x-end+8*d,l.y)-hypot(r.x-end+8*d,r.y));
- let to=targets[0],tx=end-d*cl(abs(end-to.x)-3,5,13),ty=cl(to.y*.6,-6,6),duration=cl(hypot(tx-bx,ty-by)/16,1.13,2.26);
- act(a,'kick',time,angle(ty-a.y,tx-a.x));stats[side][2]++;stats[side][4]++;
- flight={a,to,side,tx,ty,duration,t:time,x:bx,y:by,loft:3.35,high:true};
- owner=null;record('CRUZAMENTO',duration)
- }
- function record(s,d=1.35){notice=s;until=time+d;logs.push({t:time,s})}
- function act(a,kind,t=time,dir=0){actions[a.n].push({kind,t,dir})}
- function take(a){owner=a;hold=time;flight=null;act(a,'get');touch.push([time,time,a.n]);}
- function restart(who,goalKick=false){
- segment++;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
- for(let a of actors){
- a.freeze=0;let side=(a.team===0?1:-1)*(half===1?1:-1);a.d=side;
- a.x=-52.5+side*(shape[a.i][0]-52.5-(a.team!==who&&a.i>=7?8:0));
- a.y=shape[a.i][1]*side;a.u=a.v=0;a.face=side===1?0:pi;a.phase=rand()
- }
- take(actors[who*11+(goalKick?0:8)]);if(!goalKick)owner.x=-52.5-owner.d*.36;bx=goalKick?owner.x:-52.5;by=0;bz=.12;
- record(goalKick?'TIRO DE META':time===0?'INÍCIO':time===90?'2º TEMPO':'REINÍCIO')
- }
- function nearest(x,y,side,exclude){
- let best,dist=1e4;for(let a of actors)if(a.team===side&&a!==exclude&&a.i!==1){let d=hypot(x-a.x,y-a.y);if(d<dist){best=a;dist=d}}
- return [best,dist]
- }
- function kick(to,shoot,header=false){
- let a=owner,d=a.d,tx,ty,duration,loft,save=false,miss=false,keeper,side=a.team;
- if(shoot){
- stats[side][1]++;keeper=actors[(1-side)*11];
- let far=abs(a.x-(d>0?0:-105)),range=hypot(far,a.y);
- miss=rand()<cl(.09+range*.008,.1,.38);
- ty=(rand()<.5?-1:1)*(miss?4+rand()*2:.55+rand()*2.79);
- save=!miss&&rand()<cl(.46+range*.013-abs(ty)*.047,.23,.78);
- tx=d>0?.45:-105.45;if(save)tx=keeper.x;
- duration=max(.24,hypot(tx-bx,ty-by)/(19+rand()*6));
- loft=.055+rand()*1.92;
- if(save)ty=keeper.y+cl(ty-keeper.y,-2.02,2.02);
- let lateral=abs(ty-keeper.y),style=lateral<.94?(loft<.68?'scoop':loft>1.52?'reach':'chest'):(loft<.76?'low':loft>1.42?'high':'stretch');
- if(style==='scoop')loft=.19;if(style==='chest')loft=1.09;
- let diveAt=time+Math.ceil(duration*hz)/hz-.37;
- actions[keeper.n].push({kind:'dive',style,t:diveAt,dir:(ty-keeper.y)*keeper.d<0?1:-1,save,point:[tx,ty,.12+loft]});
- record('CHUTE',duration);if(header){stats[side][6]++;record('CABEÇADA',duration)}
- }else{
- stats[side][2]++;let dt=hypot(to.x-bx,to.y-by)/18;
- tx=cl(to.x+to.u*dt*.7,-103,-2);ty=cl(to.y+to.v*dt*.7,-31,31);
- let dist=hypot(tx-bx,ty-by);duration=max(.35,dist/(15+rand()*5));loft=dist>23?2.9:.13+rand()*.12
- }
- act(a,header?'header':'kick',time,angle(ty-a.y,tx-a.x));
- prevOwner=a.n;flight={a,to,shoot,header,keeper,side,save,miss,tx,ty,loft,duration,t:time,x:bx,y:by};owner=null
- }
- function choosePass(a){
- let best,top=-1e5;
- for(let b of actors){
- if(b===a||a.team!==b.team||b.i===1)continue;
- let dx=b.x-a.x,dy=b.y-a.y,len=hypot(dx,dy);if(len<4||len>39)continue;
- let gap=nearest(b.x,b.y,1-a.team)[1],lane=10;
- for(let c of actors)if(c.team!==a.team){
- let f=((c.x-a.x)*dx+(c.y-a.y)*dy)/(len*len);
- if(f>.08&&f<.96)lane=min(lane,hypot(c.x-a.x-f*dx,c.y-a.y-f*dy))
- }
- let value=dx*a.d*.87+(abs(a.y)<16&&(b.i===7||b.i===11)&&dx*a.d>0?4:0)-abs(len-14)*.5+min(gap,7)*.94+min(lane,3)*1.7-(lane<1.4&&len<23?11:0)-abs(b.y)*.17+rand()*8;
- if(value>top){best=b;top=value}
- }
- return best
- }
- for(let step=0;step<=limit;step++){
- time=step/hz;
- if(step===0)restart(0);else if(step===90*hz){half=2;restart(1)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,flight.miss)}
- let side=owner?owner.team:flight.side,d=(side===0?1:-1)*(half===1?1:-1),progress=52.5+(bx+52.5)*d;
- if(!resetAt)stats[side][3]++;
- let [press,gap]=nearest(bx,by,1-side),second=nearest(bx,by,1-side,press)[0];
- let age=time-hold;
- if(owner&&!resetAt&&time>=dead){
- let a=owner,range=hypot(105-progress,by),wide=abs(by)>15&&progress>67,wing=a.i===7||a.i===11;
- if(setPlay){let type=setPlay;setPlay='';if(type==='corner')crossBall();else if(range<26&&abs(by)<16)kick(null,true);else{let pass=choosePass(a);if(pass)kick(pass,false)}}
- else if(a.i!==1&&age>.35&&gap<2.15&&time-lastSlide>3&&rand()<.14){
- lastSlide=time;let foul=rand()<.34;act(press,'slide',time,angle(a.y-press.y,a.x-press.x));press.freeze=time+1.07;
- record('CARRINHO',.84);
- if(foul){stats[press.team][7]++;dead=time+1.65;setPlay='free';record('FALTA',1.65)}
- else{take(press);dead=time+1.08}
- }else if(a.i!==1&&gap<1.03&&age>.31&&rand()<.16){act(press,'steal');take(press);record('DESARME',.75)}
- else if(wide&&age>.45&&(progress>90||gap<2.3||rand()<.018))crossBall()
- else if(age>.41&&a.i!==1&&range<23&&abs(by)<15&&(range<12||rand()<.136))kick(null,true)
- else if(age>(a.i===1?1.15:.48)&&(gap<2.75||age>(wing?3:2.15)||a.i===1&&age>.87||rand()<.018)){
- let nextPlayer=choosePass(a);if(nextPlayer)kick(nextPlayer,false)
- }
- }
-
- for(let a of actors){
- let on=a.team===side,dir=a.d,i=a.i,depth=on?progress:105-progress,base=shape[i],target=cl(base[0]+(depth-52)*.65+(on?10:-4),4,101),tx=-52.5+dir*(target-52.5),
- ty=base[1]*dir*(on?1.07:.83)+by*.32+sin(a.n*5+time*.94)*1.46,pace=a.pace*.79;
- if(i===1){tx=-52.5+dir*(-52.5+cl(depth*.102,1.3,5.4));ty=cl(by*.18,-2.35,2.35)}
- if(on&&a!==owner&&(i===7||i===11)&&depth<88){ty=dir*(i===7?-1:1)*24;tx+=dir*2}
- if(on&&i===9&&depth>62){tx+=dir*6;ty*=.27}
- if(time<dead||time<a.freeze||resetAt||i===1&&owner===a&&age<.86){tx=a.x;ty=a.y}
- else if(a===owner){
- tx=a.x+dir*6;ty=a.y*(progress>70?.58:.87)+cl((a.y-press.y)*1.85,-2.6,2.6)*cl((5-gap)/4);
- if((i===7||i===11)&&abs(a.y)>14&&progress<82)ty=Math.sign(a.y)*24;
- pace=i===1?1.3:5.65;
- }else if(flight&&flight.to===a){
- tx=flight.tx;ty=flight.ty;pace=a.pace
- }else if(flight&&flight.keeper===a){
- tx=a.x;ty=flight.ty-cl(flight.ty-a.y,-.95,.95);pace=4.7
- }else if(!on&&flight&&flight.high&&(i===3||i===4)){
- tx=flight.tx+dir*.85;ty=flight.ty+(i===3?-1:1)*.92;pace=a.pace
- }else if(!on&&(a===press||a===second)){
- let ahead=a===press?1.4:5.4;tx=bx+d*ahead;ty=by+(a===press?0:Math.sign(a.y-by)*3.8);pace=a.pace*(a===press?1:.82)
- }else if(on&&i>=7){tx+=dir*(1.9+1.6*cos(time*1.4+i));ty*=cl((115-depth)/33,.39,1)}
- tx=cl(tx,-104.35,-.65);ty=cl(ty,-31.9,31.9);
- let dx=tx-a.x,dy=ty-a.y,k=min(pace/(hypot(dx,dy)||1),2.65),u=dx*k,v=dy*k;
- for(let b of actors)if(b!==a&&abs(a.x-b.x)<1.25&&abs(a.y-b.y)<1.25){let dist=hypot(a.x-b.x,a.y-b.y);if(dist<1.22){let push=(1.22-dist)*4.1/max(.05,dist);u+=(a.x-b.x)*push;v+=(a.y-b.y)*push}}
- if(time<dead&&setPlay){u=0;v=0;a.u=0;a.v=0}let acc=min(1,.79/(hypot(u-a.u,v-a.v)||1));a.u+=(u-a.u)*acc;a.v+=(v-a.v)*acc;
- if(setPlay!=="corner"){a.x=cl(a.x+a.u/hz,-104.65,-.35);a.y=cl(a.y+a.v/hz,-32,32)}
- let speed=hypot(a.u,a.v),watch=angle(by-a.y,bx-a.x),yaw=angle(a.v,a.u);
- let desired=i===1?dir===1?0:pi:a===owner?yaw:speed<1.5?watch:turn(yaw,watch,on?.1:.27);
- a.face+=cl(angle(sin(desired-a.face),cos(desired-a.face)),-.235,.235);
- a.phase+=min(2.08,.78+speed*.24)*cl(speed/.57)/hz;
- tracks[a.n].push([a.x,a.y,a.u,a.v,a.face,a.phase,segment])
- }
- if(owner&&time<dead){touch[touch.length-1][1]=time}
- else if(owner){
- let a=owner,q=.365+.39*sin(pi*(a.phase+.1))**2*min(1,hypot(a.u,a.v)/4);
- let w=cl((time-hold)*6,.28,1);
- if(a.i===1)w=.16*smooth((time-hold-.12)/.5);
- bx=mix(bx,a.x+q*cos(a.face)-.135*sin(a.face),w);by=mix(by,a.y+q*sin(a.face)+.135*cos(a.face),w);bz=mix(bz,.12,w);
- touch[touch.length-1][1]=time
- }else if(!resetAt){
- let f=flight,r=cl((time-f.t)/f.duration),s=r+.14*r*(1-r);
- if(f.to&&(!f.high||r>.58)){f.tx=mix(f.tx,f.to.x,.17);f.ty=mix(f.ty,f.to.y,.17)}
- bx=mix(f.x,f.tx,s);by=mix(f.y,f.ty,s);bz=.12+(f.shoot?f.loft*s+(f.header?1.83*(1-s):0)+.26*sin(pi*r):f.loft*4*r*(1-r)+(f.high?1.83*r:0));
- if(!f.shoot){
- let [inter,dist]=nearest(bx,by,1-f.side);
- if(f.high&&r>=1){
- bx=f.to.x;by=f.to.y;
- if(dist<3.3&&rand()<.73){act(inter,'header',time);if(rand()<.47)awardCorner(f.a.d,by);else{take(inter);record('CORTE DE CABEÇA')}}
- else if(abs(bx-(f.a.d===1?0:-105))<7&&rand()<.36){take(actors[(1-f.side)*11]);record('SAÍDA DO GOLEIRO')}
- else{stats[f.side][0]++;take(f.to);if(rand()<.67)kick(null,true,true);else record('DOMÍNIO',.58)}
- }else if(r>.1&&dist<.94&&bz<1.22){take(inter);record('INTERCEPTAÇÃO',.81)}
- else if(r>=1){stats[f.side][0]++;take(f.to)}
- }else if(r>=1){
- if(f.save){if(rand()<.52)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
- else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;act(f.a,'goal');record('GOL!',1.84)}else record('PRA FORA',1.8)}
- }
- }else if(flight.out){let q=cl((time-resetAt+1.25)/.69);bx=mix(flight.hit[0],flight.exit[0],q);by=mix(flight.hit[1],flight.exit[1],q);bz=mix(flight.hit[2],.12,q)+sin(q*pi)*1.17}
- else{bz=max(.12,bz-.092);bx+=d*.019}
- for(let o of crew){
- let ref=o.n===23,tx=ref?cl(bx-7*d,-96,-9):o.n===24?cl(bx,-52.5,-1):cl(bx,-104,-52.5),ty=ref?cl(by+(by>0?-6:6),-25,25):o.y;
- let dx=tx-o.x,dy=ty-o.y,k=min(2.5,6.8/(hypot(dx,dy)||1)),u=dx*k,v=dy*k;
- if(!step||tracks[o.n][step-1][6]!==segment){o.x=tx;o.y=ty}else{o.x+=u/hz;o.y+=v/hz}
- let vel=hypot(u,v);o.face=turn(o.face,vel>1.3?angle(v,u):angle(by-o.y,bx-o.x),.22);o.phase+=min(2,.7+vel*.22)*cl(vel)/hz;
- tracks[o.n].push([o.x,o.y,u,v,o.face,o.phase,segment])
- }
- frames.push({b:[bx,by,bz],side,scores:scores.slice(),segment,notice:time<until?notice:'',stats:stats.map(r=>r.slice())})
- }
- return {tracks,frames,actions,touch,end:180,logs,key}
+ let teams=[{},{}];
+ try{teams=Farofa.clubes(JSON.parse(localStorage.getItem('farofa-local-v4')))}catch{}
+ for(let j=0;j<2;j++)teams[j].plano=$('#plan'+j).value;
+ let match=Farofa.simular(key,teams);
+ const labels={equilibrado:'Equilíbrio',pressao:'Pressão',contra:'Contra-ataque',alas:'Pelas alas',posse:'Posse',bloco:'Bloco baixo'};
+ $('#info').textContent=teams.map((c,i)=>(c.elenco?'Carreira':'Teste')+' · '+labels[match.plans[i].plano]).join('   ×   ')+'  •  #'+key;
+ return match
 }
 function pl(){return game}
 function current(t){return game.frames[cl(floor(t*hz),0,limit)]}
@@ -490,10 +323,11 @@ function renderPose(n,frame){
  }
  return spriteCache.get(key).canvas
 }
+function pHidden(n){return game.tracks[n][cl(floor(T*hz),0,limit)][7]}
 function prime(){
  if(!run||drag||!W)return;
  let start=performance.now(),frame=round(T*32)+1;
- for(let id in pl().tracks){let n=+id,[u,v]=P(...pos(n,T));if(u<-S*2||v<-S||u>W+S*2||v>H+3*S)continue;renderPose(n,frame);if(performance.now()-start>3)break}
+ for(let id in pl().tracks){let n=+id;if(pHidden(n))continue;let [u,v]=P(...pos(n,T));if(u<-S*2||v<-S||u>W+S*2||v>H+3*S)continue;renderPose(n,frame);if(performance.now()-start>3)break}
 }
 function runner(n,t){
  let [x,y]=pos(n,t),[px,py]=P(x,y),s=S/R*(cam===0?1.44:cam===1?1.13:1);
@@ -544,11 +378,11 @@ function draw(){
  }
  g.imageSmoothingEnabled=false;g.lineCap='butt';pitch();
  let objects=[];
- function nearest(team){return ids.filter(team).sort((a,c)=>{let dist=i=>{let [x,y]=pos(i,T);return hypot(x-b[0],y-b[1])};return dist(a)-dist(c)})[0]}
+ let activeIds=ids.filter(i=>!p.tracks[i][floor(T*hz)]?.[7]);function nearest(team){return activeIds.filter(team).sort((a,c)=>{let dist=i=>{let [x,y]=pos(i,T);return hypot(x-b[0],y-b[1])};return dist(a)-dist(c)})[0]}
  let active=p.touch.find(k=>T>=k[0]&&T<=k[1]),atk=active&&team(active[2])===0?active[2]:nearest(n=>team(n)===0),def=active&&team(active[2])===1?active[2]:nearest(n=>team(n)===1);
  for(let n of [atk,def]){let [x,y]=P(...pos(n,T));g.beginPath();g.ellipse(x,y,max(5,S*.655),max(2.25,S*.267),0,0,2*pi);g.strokeStyle=n===atk?'#86a5ff':'#ffb321';g.lineWidth=max(1.5,S*.048);g.stroke()}
  for(let id in p.tracks){
- let n=+id,[x,y]=pos(n,T),[u,v]=P(x,y);
+ let n=+id;if(pHidden(n))continue;let [x,y]=pos(n,T),[u,v]=P(x,y);
 
  if(u>-2*S&&u<W+2*S&&v>-S&&v<H+3*S){
  let s=S/R*(cam===0?1.44:cam===1?1.13:1),shape=renderPose(n,round(T*32));
@@ -584,7 +418,7 @@ function draw(){
  g.beginPath();g.arc(rx+rw/2,ry+rh/2,rh*.155,0,pi*2);g.stroke()
  for(let edge of [0,1])g.strokeRect(rx+edge*rw,ry+rh*.21,(1-edge*2)*rw*.16,rh*.58)
  function dot(x,y,color,d){let a=rx+cl(1+x/105,.02,.98)*rw,c=ry+cl(.5+y/68,.03,.97)*rh;box(a-d/2,c-d/2,d,d,color)}
- for(let n of ids){let [x,y]=pos(n,T);dot(x,y,n>11?'#ff7829':'#183bdf',z+2)}
+ for(let n of activeIds){let [x,y]=pos(n,T);dot(x,y,n>11?'#ff7829':'#183bdf',z+2)}
  dot(b[0],b[1],'#fff',z+3);
  let role=n=>['','GOL','LAT','ZAG','ZAG','LAT','MEI','ATA','MEI','ATA','MEI','ATA'][no(n)];
  pixelText(role(atk)+' '+no(atk),rx/2,H-15*z,big);pixelText(role(def)+' '+no(def),W-rx/2,H-15*z,big)
@@ -599,6 +433,7 @@ function draw(){
  function row(id,label,a,b){let el=$(id),s='<b>'+a+'</b><span>'+label+'</span><b>'+b+'</b>';if(el.innerHTML!==s)el.innerHTML=s}
  row('#possession','Posse de bola',share+'%',100-share+'%');row('#passes','Passes certos',l[0]+'/'+l[2],right[0]+'/'+right[2]);row('#shots','Finalizações',l[1],right[1]);
  row('#crosses','Cruzamentos',l[4],right[4]);row('#headers','Cabeceios a gol',l[6],right[6]);row('#corners','Escanteios',l[5],right[5]);row('#fouls','Faltas',l[7],right[7]);
+ ['Amarelos','Expulsões','Pênaltis','Impedimentos','Laterais'].forEach((name,i)=>row('#s'+i,name,l[i+8],right[i+8]));
  $('#status').textContent=done?'Fim de jogo · '+score:now.notice||['Paysandu','Remo'][now.side]+' com a bola';
 }
 
@@ -619,12 +454,12 @@ $('#sound').onclick=async()=>{
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume();sound=!sound;$('#sound').textContent=sound?'Som on':'Som off';$('#sound').setAttribute('aria-pressed',sound);if(sound)whistle()
 }
 function tick(now){if(run&&!drag&&prev&&!document.hidden){let old=T;T+=min(.4,(now-prev)/1000)*rate;
- if(sound&&game.logs.some(e=>e.t>old&&e.t<=T&&['FALTA','GOL!','2º TEMPO','REINÍCIO'].includes(e.s)))whistle();
+ if(sound&&game.logs.some(e=>e.t>old&&e.t<=T&&['FALTA','IMPEDIMENTO','GOL!','2º TEMPO','REINÍCIO'].includes(e.s)&&!(e.s==='FALTA'&&game.logs.some(v=>v.t===e.t&&v.s==='VANTAGEM'))))whistle();
  if(T>=180){whistle(3);T=180;play(false)}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
 function play(on){run=on;$('#pause').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="'+(run?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('#pause').ariaLabel=run?'Pausar':'Continuar'}
 function clips(){
  let select=$('#clips');select.innerHTML='<option value="">Rever lance</option>';
- let names=new Set(['CHUTE','GOL!','CARRINHO','ESCANTEIO','FALTA','CABEÇADA','CRUZAMENTO','DEFESA!','DESVIO','CORTE DE CABEÇA','SAÍDA DO GOLEIRO']);
+ let names=new Set(['BARREIRA','LATERAL','FALTA DIRETA','IMPEDIMENTO','PÊNALTI','VANTAGEM','REBOTE','AMARELO','SEGUNDO AMARELO','VERMELHO','CHUTE','GOL!','CARRINHO','ESCANTEIO','FALTA','CABEÇADA','CRUZAMENTO','DEFESA!','DESVIO','CORTE DE CABEÇA','SAÍDA DO GOLEIRO']);
  for(let e of game.logs)if(names.has(e.s)){
  let o=document.createElement('option');o.value=String(e.t);o.textContent=Math.floor(e.t/2+1)+"′ · "+e.s;select.appendChild(o)
  }
