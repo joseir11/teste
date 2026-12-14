@@ -258,25 +258,18 @@ function resetClub(){pop('Reiniciar carreira?',`<div class="draw"></div><p>O pro
 let game,loop;const stands=typeof Image==='undefined'?{}:new Image();stands.src='media/stands.webp';
 function preview(){pop(cupToday()?cupLabel(cupToday().cup):'Rodada '+state.round,`<div class="split"><b>${crest(me(),40)} ${me().name}</b>×<b>${crest(rival(),40)} ${rival().name}</b></div><div>${comparison()}</div><button class="soft" onclick="scoutNext()">Analisar adversário</button>${(cupToday()?.pair||matchFor(state.round))[0]===state.id?'<button class="soft" onclick="arena()">Conferir ingressos</button>':''}<button class="soft" onclick="go(5)">Ajustar escalação</button><small>Postura inicial · Até cinco substituições</small><select id="plan">${['Defensiva','Equilibrada','Ofensiva'].map((name,i)=>'<option '+((teamMeta().approach ?? 1)===i?'selected':'')+' value="'+i+'">'+name+'</option>').join('')}</select><button class="primary" onclick="kick()">Iniciar partida</button>`)}
 function kick(){
- if(playing)return;initCareer();repair(me());
- const c=me(),r=rival();
- game={cup:cupToday()?.cup,t:0,side:0,owner:9,score:[0,0],shots:[0,0],pos:[0,0],saved:[0,0],sub:[],plan:+$('plan').value,speed:1,events:[],clubs:[c,r],view:2,phase:0,paused:false,elapsed:0,passes:[0,0],cuts:[0,0]};
+ if(playing)return;initCareer();repair(me());repair(rival());
+ const c=me(),r=rival(),plan=+$('plan').value,token=String(Date.now())+'-'+Math.random();
+ const teams=[c,r].map((club,i)=>({name:club.name,elenco:xi(club).map(p=>({...p})),chem:club.chem,mood:club.mood,plano:i?'equilibrado':['bloco','equilibrado','pressao'][plan]}));
+ if(teams.some(t=>t.elenco.length!==11||t.elenco.some(p=>!p.id)))return toast('Confira os titulares.');
+ game={cup:cupToday()?.cup,t:0,score:[0,0],shots:[0,0],pos:[0,0],saved:[0,0],passes:[0,0],cuts:[0,0],sub:[],plan,events:[],clubs:[c,r],names:teams.map(t=>t.elenco),view:2,token};
  modal.close();playing=true;$('nav').hidden=true;document.body.classList.add('playing');app.scrollTop=0;
- app.innerHTML=`<div class="match enter">
- <div class="matchtop"><span>${game.cup?cupLabel(game.cup):'Série '+c.d+' / Rodada '+state.round}</span><span id="half">1º tempo</span><button onclick="speed()" id="speed" title="Velocidade da simulação">1×</button></div>
- <div class="board"><div>${crest(c,54)}<b>${c.name}</b><small><i></i>Sua equipe</small></div><div><span class="live" id="liveBadge">AO VIVO</span><span id="minute">00:00</span><strong id="score">0 – 0</strong><small id="statusGame">Em jogo</small></div><div>${crest(r,54)}<b>${r.name}</b><small><i></i>Adversário</small></div></div>
- <div class="arena"><canvas id="stadium" width="1200" height="755" aria-label="Campo animado com 22 atletas. Seu time de azul ataca para a direita."></canvas><div id="celebrate"></div></div>
- <div class="deck"><button onclick="subs()">${icon(2)}<span>Trocas <b id="nsub">0/5</b></span></button><button onclick="tactic()">${icon(1)}Tática</button><button onclick="pauseMatch()" id="pause" aria-label="Pausar partida"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4" height="14" rx="1"/><rect x="12" y="3" width="4" height="14" rx="1"/></svg></button><button onclick="assist()">${icon(10)}Auxiliar</button><button onclick="wideMode()" id="wide"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg><span>Câmera</span></button></div>
- <div id="play" role="status">Saída de bola</div>
- <section class="analysis"><div class="tabs"><button onclick="liveTab(2)">Lances</button><button onclick="liveTab(0)">Estatísticas</button><button onclick="liveTab(1)">Escalações</button></div><div id="numbers"></div></section></div>`;
- window.scrollTo(0,0);liveTab(2);
- 
- const g=game;
- 
- g.from=shape(50,50,0,9,true);g.to=g.from;g.ball=[50,50];g.dest=g.ball;
- if(!$('stadium').getContext)return;
- g.ctx=$('stadium').getContext('2d');if(g.ctx?.canvas&&typeof g.ctx.canvas.closest==='function'){try{g.renderPitch=createLivePitch(g)}catch(error){console.warn('Campo em modo de compatibilidade',error)}}g.reduced=management().params.quiet||matchMedia('(prefers-reduced-motion: reduce)').matches;
- g.names=g.clubs.map(c=>xi(c));g.last=performance.now();loop=requestAnimationFrame(frame)
+ app.innerHTML=`<div class="match enter"><div class="matchtop"><span>${game.cup?cupLabel(game.cup):'Rodada '+state.round}</span><button class="soft" id="exitCareer" title="Sair sem registrar" aria-label="Sair sem registrar">✕</button></div><div class="board"><div>${crest(c,44)}<b>${esc(c.name)}</b></div><div><small>PARTIDA</small></div><div>${crest(r,44)}<b>${esc(r.name)}</b></div></div><iframe id="careerPitch" title="Partida da carreira" src="simulacao.html?career=1&v=career10" style="width:100%;height: min(820px,85vh);border:0;border-radius:12px;background:#142b35"></iframe><details class="card"><summary>Escalações</summary>${teams[0].elenco.map((p,i)=>'<div class="lineup"><span>'+esc(p.name)+'</span><b>'+p.role+'</b><span>'+esc(teams[1].elenco[i].name)+'</span></div>').join('')}</details><small>Modo de integração: tática inicial fixa durante esta partida.</small></div>`;
+ const iframe=$('careerPitch'),g=game;
+ function receive(e){if(e.origin!==location.origin||e.source!==iframe.contentWindow)return;if(e.data?.type==='farofa-ready'){iframe.contentWindow.postMessage({type:'farofa-start',token,teams},location.origin);return}if(e.data?.type!=='farofa-finish'||e.data.token!==token||!playing||game!==g)return;
+ window.removeEventListener('message',receive);g.score=e.data.score;let stats=e.data.stats;g.shots=stats.map(s=>s[1]);g.pos=stats.map(s=>s[3]);g.events=e.data.logs.filter(l=>l.s==='GOL!'&&l.player).map(l=>{let side=l.player<=11?0:1,p=teams[side].elenco[(l.player-1)%11];return [Math.min(90,Math.floor(l.t/4)+1),p.name+' · GOL',p.id,side]});g.t=90;finish();}
+ window.addEventListener('message',receive);
+ $('exitCareer').onclick=()=>{if(!confirm('Sair sem registrar o resultado?'))return;window.removeEventListener('message',receive);playing=false;document.body.classList.remove('playing');$('nav').hidden=false;go(0);};
 }
 function wideMode(){
  const m=document.querySelector('.match');let wide=m.classList.toggle('wide');if(game.ctx&&game.t)paint(game,game.visualProgress||0,true);
@@ -1802,4 +1795,4 @@ function flagPost(k){
 if(!online){document.body.classList.add('blackOrange');start()}
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 
-</script></body></html>
+</script><style>body .screen .card{border-radius:16px}body .screen .item{min-height:46px;padding:8px 10px;gap:8px}body .screen .item .tint{width:32px;height:32px;flex-shrink:0}body .screen .item .tint svg{width:19px;height:19px}body .screen button.soft{min-height:36px;padding:7px 12px}body #nav button{gap:3px}body #nav button svg{width:22px;height:22px}body .matchtop #exitCareer{width:34px;min-height:34px;padding:0}body .match .board{padding:8px;gap:8px}body .match .board b{font-size:13px}</style></body></html>
