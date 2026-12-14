@@ -2,16 +2,18 @@
 Farofa.simular=(function(){
 const pi=Math.PI,{sin,cos,hypot,abs,min,max,round,floor}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>f*f*(3-2*f);
 const smooth=x=>ease(cl(x)),pulse=(x,a,b,c)=>smooth((x-a)/(b-a))*smooth((c-x)/(c-b)),angle=Math.atan2,turn=(a,b,v)=>a+angle(sin(b-a),cos(b-a))*v;
-const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20,limit=180*hz;
+const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20,limit=360*hz;
 const shape=[[0,0],[2,0],[28,-21],[25,-7],[25,7],[28,21],[39,0],[51,-17],[41,11],[52,0],[43,-10],[51,17]];
 
 function simulate(key,clubs=[{},{}],options={}){
  let state=key,rand=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
  for(let j=0;j<9;j++)rand();
  const rls={...Farofa.config,...options},skill=Farofa.nota;
+ let weather=Farofa.clima(rand,options.clima), added=[0,0], halfEnd=180, stopped=0;
  const plans=clubs.map((c,i)=>Farofa.equipe(c,i,rand,rls));
  const tracks={},logs=[],frames=[],actions={},touch=[],stats=[Array(13).fill(0),Array(13).fill(0)],scores=[0,0];
  let actors=ids.map(n=>{tracks[n]=[];actions[n]=[];return {n,i:no(n),team:team(n),...Farofa.atleta(clubs[team(n)].elenco?.[no(n)-1],clubs[team(n)],plans[team(n)].contexto,rand),pace:7}});
+ let celebration=null;
  let loose=null,strictness=rand()*.22-.11;
  let time=0,half=1,owner,flight,hold=0,bx,by,bz,resetAt=0,next=0,phase=0,notice='',until=0,prevOwner=0,segment=0,dead=0,setPlay='',corner=0,lastSlide=-5;
  const crew=[23,24,25].map(n=>{tracks[n]=[];actions[n]=[];return {n,x:-56,y:n===23?6:n===24?-35.3:35.3,face:0,phase:0}});
@@ -44,14 +46,15 @@ function simulate(key,clubs=[{},{}],options={}){
  function act(a,kind,t=time,dir=0){actions[a.n].push({kind,t,dir})}
  function take(a){loose=null;owner=a;hold=time;flight=null;act(a,'get');touch.push([time,time,a.n]);}
  function restart(who,goalKick=false){
- segment++;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
+ segment++;celebration=null;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
  for(let a of actors){
- a.freeze=0;a.breakUntil=-1;let side=(a.team===0?1:-1)*(half===1?1:-1);a.d=side;
+ a.freeze=0;a.breakUntil=-1;a.runup=null;let side=(a.team===0?1:-1)*(half===1?1:-1);a.d=side;
  a.x=-52.5+side*(shape[a.i][0]-52.5-(a.team!==who&&a.i>=7?8:0));
  a.y=shape[a.i][1]*side;a.u=a.v=0;a.face=side===1?0:pi;a.phase=rand()
  }
  take(goalKick?actors[who*11]:actors.find(a=>a.team===who&&!a.off&&a.i===9)||actors.find(a=>a.team===who&&!a.off&&a.i>1));if(!goalKick){owner.x=-52.5-owner.d*.36;owner.y=0}bx=goalKick?owner.x:-52.5;by=0;bz=.12;
- record(goalKick?'TIRO DE META':time===0?'INÍCIO':time===90?'2º TEMPO':'REINÍCIO')
+ if(goalKick){let a=owner;bx=a.d>0?-99.5:-5.5;by=rand()<.5?-9.16:9.16;a.x=a.d>0?-104.4:-.6;a.y=by;a.runup={x:bx+a.d*1.2,y:by,start:time+.15,end:time+2.2};dead=time+2.2;setPlay='goalKick';}
+ record(goalKick?'TIRO DE META':time===0?'INÍCIO':half===2?'2º TEMPO':'REINÍCIO')
  }
  function nearest(x,y,side,exclude){
  let best,dist=1e4;for(let a of actors)if(!a.off&&a.team===side&&a!==exclude&&a.i!==1){let d=hypot(x-a.x,y-a.y);if(d<dist){best=a;dist=d}}
@@ -63,7 +66,7 @@ function simulate(key,clubs=[{},{}],options={}){
  stats[side][1]++;keeper=actors[(1-side)*11];
  let far=abs(a.x-(d>0?0:-105)),range=hypot(far,a.y);
  let accuracy=skill(a,0),pressure=penalty?0:cl((3-nearest(a.x,a.y,1-side)[1])/3);
- miss=rand()<cl((penalty?.095:rls.erroChute+range*.009+.1*pressure)+(70-accuracy)*.005,.045,.61);
+ miss=rand()<cl((penalty?.095:rls.erroChute+range*.009+.1*pressure)+(70-accuracy)*.005+(weather.erro-1)*.09,.045,.61);
  ty=(rand()<.5?-1:1)*(miss?4+rand()*2:.55+rand()*2.79);
  save=!miss&&rand()<cl((penalty?.18:rls.defesa+range*.013-abs(ty)*.045)+(skill(keeper,9)-accuracy)*.008,.08,.92);
  tx=d>0?.45:-105.45;if(save)tx=keeper.x;
@@ -79,8 +82,8 @@ function simulate(key,clubs=[{},{}],options={}){
  stats[side][2]++;let dt=hypot(to.x-bx,to.y-by)/18;
  tx=cl(to.x+to.u*dt*.7,-103,-2);ty=cl(to.y+to.v*dt*.7,-31,31);
  let err=cl((94-skill(a,1))*.018+.45*cl(2-nearest(bx,by,1-side)[1]),.04,1.6);
- tx=cl(tx+(rand()-.5)*err*dt*2,-104,-1);ty+=(rand()-.5)*err*dt*2;
- let dist=hypot(tx-bx,ty-by);duration=max(.35,dist/(15+rand()*5));loft=dist>23?2.9:.13+rand()*.12
+ tx=cl(tx+(rand()-.5)*err*dt*2*weather.erro,-104,-1);ty+=(rand()-.5)*err*dt*2*weather.erro;
+ let dist=hypot(tx-bx,ty-by);duration=max(.35,dist/((15+rand()*5)*weather.bola));loft=dist>23?2.9:.13+rand()*.12
  }
  act(a,header?'header':'kick',time,angle(ty-a.y,tx-a.x));
  let offside=to&&!exempt&&isOffside(to,d);
@@ -97,7 +100,7 @@ function simulate(key,clubs=[{},{}],options={}){
  if(f>.08&&f<.96)lane=min(lane,hypot(c.x-a.x-f*dx,c.y-a.y-f*dy))
  }
  let plan=plans[a.team];
- let vision=skill(a,7), urgency=cl((time-115)/60)*cl(scores[1-a.team]-scores[a.team],-1,1);
+ let vision=skill(a,7), urgency=cl((time-230)/120)*cl(scores[1-a.team]-scores[a.team],-1,1);
  let value=(time<b.breakUntil?6:0)+dx*a.d*(.84*plan.vertical+urgency*.24)+(abs(b.y)>16?(plan.largura-1)*22:0)-(b.n===prevOwner?4:0)-(isOffside(b,a.d)?cl((vision-45)*.18,1,10):0)+(abs(a.y)<16&&(b.i===7||b.i===11)&&dx*a.d>0?4:0)-abs(len-14)*.5+min(gap,7)*.94+min(lane,3)*1.7-(lane<1.55&&len<23?22:0)-abs(b.y)*.12+rand()*(13-.09*vision);
  if(lane<1.1&&len<23&&nearest(a.x,a.y,1-a.team)[1]>2.1)continue;
  if(value>top){best=b;top=value}
@@ -125,7 +128,14 @@ function simulate(key,clubs=[{},{}],options={}){
  let wall=actors.filter(b=>!b.off&&b.team!==a.team&&b.i>1).sort((u,v)=>hypot(u.x-bx,u.y-by)-hypot(v.x-bx,v.y-by));
  wall.slice(0,3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
  }
- a.x=bx-d*.42;a.y=by;a.face=angle(-by,end-bx);bz=.12
+ if(type==='free'||type==='offside'){
+ for(const b of actors)if(!b.off&&b.team!==a.team){
+ let dx=b.x-bx,dy=b.y-by,dist=hypot(dx,dy);
+ if(dist<9.15){if(dist<.01){dx=-d;dy=0;dist=1}b.x=cl(bx+dx/dist*9.2,-104.65,-.35);b.y=cl(by+dy/dist*9.2,-32,32)}
+ }
+ a.runup={x:bx-d*.42,y:by,start:time+.75,end:dead};a.x=cl(bx-d*3.2,-104.65,-.35);a.y=by;
+ }else{a.x=bx-d*.42;a.y=by}
+ a.face=angle(-by,end-bx);bz=.12
  }
  function foul(a,b,range){
  let pen=abs((a.d>0?0:-105)-bx)<=16.5&&abs(by)<=20.16;
@@ -141,13 +151,14 @@ function simulate(key,clubs=[{},{}],options={}){
  else if(!card&&range<25&&rand()<rls.vantagem){record('VANTAGEM');lastSlide=time}
  else stoppage(a,'free')
  }
- for(let step=0;step<=limit;step++){
+ for(let step=0;step<=Math.round(halfEnd*hz)+(half===1?180*hz:0);step++){
  time=step/hz;
- if(step===0)restart(0);else if(step===90*hz){half=2;restart(1)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,flight.miss)}
+ if(step===0)restart(0);else if(half===1&&time>=halfEnd){half=2;halfEnd=time+180;stopped=0;restart(1);if(!options.clima&&rand()<.35)weather=Farofa.clima(rand)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,flight.miss)}
+ if((resetAt||time<dead)&&stopped<40){stopped+=1/hz;added[half-1]+=1/hz;halfEnd+=1/hz;}
  let side=owner?owner.team:(loose||flight).side,d=(side===0?1:-1)*(half===1?1:-1),progress=52.5+(bx+52.5)*d;
  if(!resetAt)stats[side][3]++;
  let [press,gap]=nearest(bx,by,1-side),second=nearest(bx,by,1-side,press)[0];
- let age=time-hold,urgency=cl((time-114)/55)*cl(scores[1-side]-scores[side],-1,1);
+ let age=time-hold,urgency=cl((time-228)/110)*cl(scores[1-side]-scores[side],-1,1);
  let plan=plans[side];
  // The striker times a run off the second-last defender. Awareness affects the margin.
  let lastDefender=line(1-side,d),runner=actors[side*11+8];
@@ -158,15 +169,16 @@ function simulate(key,clubs=[{},{}],options={}){
  }
  if(loose){
  bx=cl(bx+loose.u/hz,-104.45,-.55);by=cl(by+loose.v/hz,-32,32);bz=max(.12,bz-.24);
- loose.u*=.92;loose.v*=.92;
+ loose.u*=.92*Math.min(1,weather.bola);loose.v*=.92*Math.min(1,weather.bola);
  let [p,dist]=nearest(bx,by,side);
  [press,gap]=nearest(bx,by,1-side);
  if(min(dist,gap)<.86&&bz<1){take(dist<gap?p:press);record('RECUPERAÇÃO',.58);age=0}
  }
- if(owner&&!resetAt&&time>=dead&&time>=owner.freeze){
+ if(owner&&!resetAt&&(time>=dead||owner.runup&&time>=owner.runup.start&&hypot(owner.x-bx,owner.y-by)<.65)&&time>=owner.freeze){
  let a=owner,range=hypot(105-progress,by),wide=abs(by)>15&&progress>67,wing=a.i===7||a.i===11;
- if(setPlay){let type=setPlay;setPlay='';
- if(type==='corner'){
+ if(setPlay){let type=setPlay;setPlay='';a.runup=null;
+ if(type==='goalKick'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,true);}
+ else if(type==='corner'){
  if(rand()<.17){let short=nearest(bx,by,side,a)[0];kick(short,false,false,false,true);record('CURTO')}
  else crossBall(true)
  }
@@ -183,10 +195,19 @@ function simulate(key,clubs=[{},{}],options={}){
  if(illegal)foul(a,press,range);
  else{take(press);record('DESARME',.62)}
  }else if(a.i!==1&&gap<.88&&age>.26&&time>=press.freeze&&rand()<cl(.16+(skill(press,5)-skill(a,2))*.005,.04,.36)){act(press,'steal');take(press);record('DESARME',.75)}
- else if(wide&&age>.45&&(progress>90||gap<2.3||rand()<.036*plan.largura))crossBall()
- else if(age>.41&&a.i!==1&&range<25+3*urgency&&abs(by)<15&&(range<12||rand()<.18))kick(null,true)
- else if(age>(a.i===1?1.15:.48)&&(gap<2.75||age>(wing?2.5:1.85)*plan.vertical||a.i===1&&age>.87||rand()<.018)){
- let nextPlayer=choosePass(a);if(nextPlayer)kick(nextPlayer,false)
+ else if(age>(a.i===1?1.15:.48)){
+ let receiver=choosePass(a), pressure=cl((4-gap)/4);
+ let corridor=nearest(a.x+a.d*6,a.y,1-side)[1];
+ let alternatives=[{tipo:'conduzir',valor:1.2-pressure*1.5-age*.28+a.personalidade.paciencia*.4+cl(corridor/8)*.95,risco:pressure}];
+ if(receiver)alternatives.push({tipo:'passe',valor:.4+pressure*.9+age*.28+cl((receiver.x-a.x)*a.d/25,-1,1)*plan.vertical*.6+cl(nearest(receiver.x,receiver.y,1-side)[1]/7)*.6,risco:.4});
+ if(receiver&&(receiver.x-a.x)*a.d<0&&corridor>5&&gap>4&&progress<85)alternatives[alternatives.length-1].valor-=1.1;
+ if(a.i!==1&&range<32&&abs(by)<20)alternatives.push({tipo:'chute',valor:2.3-range/15-pressure*.8-abs(by)/28+skill(a,0)/100*.6+urgency*.35,risco:1});
+ if(wide)alternatives.push({tipo:'cruzar',valor:.6+cl((progress-67)/30)*1.3+pressure*.4+(plan.largura-1)*.6,risco:.7});
+ const decision=Farofa.decidir(a,alternatives,rand);
+ a.memoria[decision.tipo]=(a.memoria[decision.tipo]||0)+1;
+ if(decision.tipo==='passe')kick(receiver,false);
+ else if(decision.tipo==='chute')kick(null,true);
+ else if(decision.tipo==='cruzar')crossBall();
  }
  }
 
@@ -194,7 +215,7 @@ function simulate(key,clubs=[{},{}],options={}){
  if(a.off){tracks[a.n].push([a.x,a.y,0,0,a.face,a.phase,segment,1]);continue}
  let strategy=plans[a.team];
  if(time>=dead&&!resetAt)a.energia=max(.24,a.energia-rls.desgaste*(.33+hypot(a.u,a.v)/6)*(1-(a.skill[6]||0)*.025)/limit);
- a.pace=cl(7.1+(skill(a,3)-70)*.047,4.2,8.55);
+ a.pace=cl(7.1+(skill(a,3)-70)*.047,4.2,8.55)*weather.tracao;
  let on=a.team===side,dir=a.d,i=a.i,depth=on?progress:105-progress,base=shape[i],target=cl(base[0]+(depth-52)*.65+(on?10:-4)+strategy.linha+(on?urgency:-urgency)*6,4,101),tx=-52.5+dir*(target-52.5),
  ty=base[1]*dir*(on?1.07:.83)+by*.32+sin(a.n*5+time*.94)*1.46,pace=a.pace*.79;
  if(i===1){tx=-52.5+dir*(-52.5+cl(depth*.102,1.3,5.4));ty=cl(by*.18,-2.35,2.35);
@@ -205,7 +226,9 @@ function simulate(key,clubs=[{},{}],options={}){
  if(on&&i===9&&time<a.breakUntil&&a!==owner){
    tx=a.breakX;ty=cl(by*.33,-9,9);pace=a.pace
  }
- if(time<dead||time<a.freeze||resetAt||i===1&&owner===a&&age<.86){tx=a.x;ty=a.y}
+ if(celebration&&a.team===celebration.side&&a.i!==1&&!a.off){let elapsed=time-celebration.start,leader=celebration.scorer;let offset=a===leader?0:1.6+((a.i%3)*.65);tx=celebration.x+offset*cos(a.n*2.4);ty=celebration.y+offset*sin(a.n*2.4);pace=a.pace*(elapsed<1.8?.9:.55)}
+ else if(a===owner&&a.runup&&time>=a.runup.start&&time<dead){tx=a.runup.x;ty=a.runup.y;pace=a.pace}
+ else if(time<dead||time<a.freeze||resetAt||i===1&&owner===a&&age<.86){tx=a.x;ty=a.y}
  else if(loose&&a===nearest(bx,by,a.team)[0]){tx=bx;ty=by;pace=a.pace}
  else if(a===owner){
  tx=a.x+dir*6;ty=a.y*(progress>70?.58:.87)+cl((a.y-press.y)*1.85,-2.6,2.6)*cl((5-gap)/4);
@@ -218,13 +241,14 @@ function simulate(key,clubs=[{},{}],options={}){
  }else if(!on&&flight&&flight.high&&(i===3||i===4)){
  tx=flight.tx+dir*.85;ty=flight.ty+(i===3?-1:1)*.92;pace=a.pace
  }else if(!on&&(a===press||a===second)){
- let ahead=a===press?1.4:5.4;tx=bx+d*ahead;ty=by+(a===press?0:Math.sign(a.y-by)*3.8);pace=a.pace*(a===press?1:.82)*strategy.pressao*rls.pressao*cl(1+(skill(a,4)-70)*.004,.83,1.1)
+ let ahead=a===press?0:4.2;tx=bx+d*ahead;ty=by+(a===press?0:(Math.sign(a.y-by)||1)*4.2);pace=a.pace*(a===press?1:.82)*strategy.pressao*rls.pressao*cl(1+(skill(a,4)-70)*.004,.83,1.1)
+ }else if(!on&&i>=2&&i<=5){let goalDistance=105-progress;let cover=cl(goalDistance*.35,3,11);let lineX=bx+d*cover;tx=d>0?min(tx,lineX):max(tx,lineX);ty=cl(base[1]*dir*.65+by*.48,-27,27);pace=a.pace*.88;
  }else if(on&&i>=7){tx+=dir*(1.9+1.6*cos(time*1.4+i));ty*=cl((115-depth)/33,.39,1)}
  tx=cl(tx,-104.35,-.65);ty=cl(ty,-31.9,31.9);
  let dx=tx-a.x,dy=ty-a.y,k=min(pace/(hypot(dx,dy)||1),2.65),u=dx*k,v=dy*k;
  for(let b of actors)if(!b.off&&b!==a&&abs(a.x-b.x)<1.25&&abs(a.y-b.y)<1.25){let dist=hypot(a.x-b.x,a.y-b.y);if(dist<1.22){let push=(1.22-dist)*4.1/max(.05,dist);u+=(a.x-b.x)*push;v+=(a.y-b.y)*push}}
- if(a===owner&&i===1&&time-hold<.55||time<a.freeze||time<dead&&setPlay){u=0;v=0;a.u=0;a.v=0}let acc=min(1,.79/(hypot(u-a.u,v-a.v)||1));a.u+=(u-a.u)*acc;a.v+=(v-a.v)*acc;
- if(!setPlay&&time>=a.freeze){a.x=cl(a.x+a.u/hz,-104.65,-.35);a.y=cl(a.y+a.v/hz,-32,32)}
+ if(a===owner&&i===1&&!a.runup&&time-hold<.55||time<a.freeze||time<dead&&setPlay&&!a.runup){u=0;v=0;a.u=0;a.v=0}let acc=min(1,.79/(hypot(u-a.u,v-a.v)||1));a.u+=(u-a.u)*acc;a.v+=(v-a.v)*acc;
+ if((!setPlay||a===owner&&a.runup)&&time>=a.freeze){a.x=cl(a.x+a.u/hz,-104.65,-.35);a.y=cl(a.y+a.v/hz,-32,32)}
  let speed=hypot(a.u,a.v),watch=angle(by-a.y,bx-a.x),yaw=angle(a.v,a.u);
  let desired=i===1?dir===1?0:pi:a===owner?yaw:speed<1.5?watch:turn(yaw,watch,on?.1:.27);
  a.face+=cl(angle(sin(desired-a.face),cos(desired-a.face)),-.235,.235);
@@ -267,7 +291,7 @@ function simulate(key,clubs=[{},{}],options={}){
  freeBall(f);loose.u*=-.7;loose.v+=rand()*5-2.5;record('BARREIRA')
  }else if(r>=1){
  if(f.save){if(hypot(bx-f.keeper.x,by-f.keeper.y)>1.28||rand()<.13){freeBall(f);loose.u*=-.75;record('REBOTE')}else if(rand()<.52)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
- else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;act(f.a,'goal');record('GOL!',1.84)}else record('PRA FORA',1.8)}
+ else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;let decisive=scores[f.side]===scores[1-f.side]+1;let styles=['corrida','coletiva','bracos','assistencia'];let style=styles[Math.floor(rand()*styles.length)];let duration=decisive?4.5:3.2;celebration={side:f.side,scorer:f.a,start:time,style,x:cl(f.a.x+f.a.d*4,-100,-5),y:style==='corrida'?(f.a.y<0?-27:27):cl(f.a.y,-23,23)};resetAt=time+duration;act(f.a,'goal');record('GOL!',duration);logs[logs.length-1].celebration=style;logs[logs.length-1].player=f.a.n}else record('PRA FORA',1.8)}
  }
  }else if(flight.out){let q=cl((time-resetAt+1.25)/.69);bx=mix(flight.hit[0],flight.exit[0],q);by=mix(flight.hit[1],flight.exit[1],q);bz=mix(flight.hit[2],.12,q)+sin(q*pi)*1.17}
  else{bz=max(.12,bz-.092);bx+=d*.019}
@@ -281,8 +305,8 @@ function simulate(key,clubs=[{},{}],options={}){
  }
  // Restarts can be awarded after the motion step. Commit all positions on the same frame.
  if(tracks[1][step][6]!==segment)for(let a of actors)tracks[a.n][step]=[a.x,a.y,0,0,a.face,a.phase,segment,+a.off];
- frames.push({owner:owner?.n||0,b:[bx,by,bz],side:owner?.team??flight?.side??side,scores:scores.slice(),segment,notice:time<until?notice:'',stats:stats.map(r=>r.slice())})
+ frames.push({owner:owner?.n||0,b:[bx,by,bz],side:owner?.team??flight?.side??side,scores:scores.slice(),segment,half,weather:weather.tipo,celebration:celebration?{style:celebration.style,side:celebration.side,player:celebration.scorer.n}:null,notice:time<until?notice:'',stats:stats.map(r=>r.slice())})
  }
- return {tracks,frames,actions,touch,end:180,logs,key,plans,energia:actors.map(a=>a.energia)}
+ return {tracks,frames,actions,touch,end:time,added,weather,logs,key,plans,energia:actors.map(a=>a.energia)}
 }
 return simulate;})();
