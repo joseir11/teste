@@ -216,3 +216,139 @@ body:not(.playing) .screen{padding-left:max(14px,env(safe-area-inset-left));padd
 @media(max-width:390px){.fmLogo{font-size:17px}.fmMast .avatar{width:34px;height:34px}}
 @media(max-width:365px){.fmLogo{white-space:normal}.fmLogo span{max-width:85px}}
 @media(prefers-reduced-motion:reduce){.screen0 button:hover{transform:none}}
+
+/* Black & Orange */
+body.blackOrange{color-scheme:dark;--ink:#fafafa;--slate:#b7b7ba;--line:#363638;--edge:#333335;--paper:#101011;--cloud:#101011;--navy:#f8f8fa;--muted:#b0b0b3;--blue:#ff781f;--ocean:#ff750e;--deep:#19191b;--bo:#ff6a00;--lift:none;--sport:'Barlow Condensed','Arial Narrow',sans-serif;background:#101011;color:#fff}
+.blackOrange:not(.playing) #app.shell{background:radial-gradient(ellipse at 65% 0,#19191a,transparent 50%),#101011}
+.blackOrange #app .screen{padding-top:env(safe-area-inset-top,0);gap:16px}
+.blackOrange .screen,.blackOrange dialog{color:#fafafa}
+.blackOrange .screen *,.blackOrange dialog *{border-color:#38383a}
+.blackOrange .screen .card,.blackOrange dialog,.blackOrange .screen .squadgrid>.stack{background:#181819;color:#fff;box-shadow:none;border:1px solid #303033;border-radius:17px}
+.blackOrange #app .boTop{display:flex;align-items:center;height:66px;position:relative;top:auto;padding:0;margin:0;grid-column:1/-1;isolation:isolate;background:none;border:0;gap:12px;color:#fff}
+.boTop:before{content:'';position:absolute;z-index:-1;right:8%;top:0;height:100%;width:34%;transform:skewX(-32deg);background:radial-gradient(#ffffff28 .8px,transparent 1px) 0 0/7px 7px;border-left:1px solid #f7721a;box-shadow:-9px 0 #101011,-10px 0 #ffffff25;mask-image:linear-gradient(90deg,#000,transparent)}
+.boTop i{flex:1}
+.blackOrange #app .boTop button{background:none;border:none;box-shadow:none;color:#fff;display:flex;align-items:center;justify-content:center;position:relative;min-height:40px;padding:0}
+.blackOrange #app .boTop button:first-child{justify-content:start;gap:6px;text-align:left;font:italic 800 21px/.87 var(--sport);text-transform:uppercase;letter-spacing:-.55px}
+.blackOrange #app .boTop .avatar{background:url('../media/manager.webp') center/cover;width:36px;height:36px;min-height:36px}
+.blackOrange .boTop sup{position:absolute;right:-3px;top:5px;background:var(--bo);color:#0a0a0a;min-width:10px;min-height:10px;border-radius:18px;border:1px solid #101011}
+.boHead,.boPlan,.boTools,.boLoans{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.boHead{grid-column:1/-1;min-height:60px;margin:0 0 6px}
+.blackOrange .screen h1,.blackOrange .boStar button b{color:#fff;font:italic 800 clamp(42px,12vw,60px)/.98 var(--sport);letter-spacing:-1.6px;text-transform:uppercase;margin:0;position:relative;text-shadow:0 2px 12px #0007}
+.blackOrange .screen h1:after,.blackOrange .marketbox h2:after,.boBooks h2:after{content:"";display:block;background:var(--bo);height:6px;width:99px;clip-path:polygon(1% 34%,100% 5%,99% 45%,0 100%);margin-top:6px}
+.blackOrange .screen h2,.blackOrange dialog h2{font:italic 700 25px/1.08 var(--sport);color:white;letter-spacing:-.4px}
+.blackOrange .screen small,.blackOrange dialog small,.blackOrange .screen p,.blackOrange dialog p,.blackOrange .screen label,.blackOrange dialog label{color:#bdbdc1}
+.blackOrange button,.blackOrange a{color:inherit}
+.blackOrange .screen .blue,.blackOrange .screen .green,.blackOrange dialog .green,.blackOrange .fmHead button,.blackOrange .screen .eyebrow,.blackOrange .fmCoach span:nth-child(3) b,.blackOrange .coachRank b:last-child,.blackOrange .screen .pressline small{color:#ff812a}
+.blackOrange .screen .expense,.blackOrange dialog .expense{color:#ff6666}
+.blackOrange .screen .soft,.blackOrange dialog .soft,.blackOrange .screen .icon,.blackOrange dialog .icon,.blackOrange .screen .tabs button:not(.active),.blackOrange .screen .seg,.blackOrange dialog .seg,.blackOrange .screen .find,.blackOrange .screen .quote,.blackOrange dialog .quote,.blackOrange .gateBox,.blackOrange .athlete,.blackOrange .profilebody,.blackOrange .profiletab,.blackOrange .screen .pill,.blackOrange .reaction,.blackOrange .screen .stat,.blackOrange .metric>div,.blackOrange .screen .metric,.blackOrange .fixtureLine,.blackOrange .fixtureLine b,.blackOrange .screen .balance,.blackOrange .coachRank,.blackOrange .fmCoach,.blackOrange .screen .fmRank{background:#222224!important;border-color:#404044!important;color:#f5f5f6;box-shadow:none}
+.blackOrange .screen .primary,.blackOrange dialog .primary,.blackOrange .screen .seg button.sel,.blackOrange dialog .seg button.sel,.blackOrange .screen .tabs button.active,.blackOrange .screen .fmActions button:first-child,.blackOrange .fmTabs [aria-pressed=true],.blackOrange .screen .toggle:checked,.blackOrange .profiletab .sel,.blackOrange .screen .fmShort button:hover i{background:var(--bo)!important;color:#0c0c0d!important;border-color:var(--bo)!important;box-shadow:none;font-weight:800}
+.blackOrange .screen .primary,.blackOrange dialog .primary{font:italic 700 20px/1.1 var(--sport);min-height:46px;border-radius:13px}
+.blackOrange .seg button,.blackOrange .screen .seg button,.blackOrange dialog .seg button{background:none;color:#dededf;box-shadow:none;min-height:35px}
+.blackOrange .seg,.blackOrange .screen .seg{box-shadow:none;border:1px solid #48484b;padding:2px}
+.blackOrange .screen .tabs button,.blackOrange .screen .seg button{font-size:13px;letter-spacing:-.35px}
+.blackOrange .screen input:not(.toggle),.blackOrange .screen select,.blackOrange dialog input,.blackOrange dialog select,.blackOrange .screen textarea,.blackOrange dialog textarea{background:#171718;color:#fff;border:1px solid #48484b;box-shadow:none}
+.blackOrange .screen .find input{background:none;border:none}
+.blackOrange .screen .find{margin:8px 0;color:#bbb}
+.blackOrange input::placeholder{color:#aaa}
+.blackOrange .screen .tint,.blackOrange .screen .item:nth-child(n) .tint,.blackOrange dialog .tint{background:#ff6b0015;color:#ff7a1b}
+.blackOrange .screen .item,.blackOrange dialog .item,.blackOrange .screen .lined,.blackOrange dialog .lined,.blackOrange .screen td,.blackOrange .screen th{color:white;background:none;border-color:#373739}
+.blackOrange .screen th,.blackOrange .screen thead{color:#b8b8ba;background:#232325}
+.blackOrange .screen tr{background:#181819;color:white}
+.blackOrange .screen tr:has(.crest){color:#eee}
+.blackOrange .screen .mine,.blackOrange .screen .mine td,.blackOrange .screen tr.me td{background:#422612;color:#ff9445}
+.blackOrange .screen .meter,.blackOrange dialog .meter{background:#373737}
+.blackOrange .screen .meter i,.blackOrange dialog .meter i{background:var(--bo)!important}
+.blackOrange .pos,.blackOrange .screen .rating,.blackOrange .rating,.blackOrange .fitness{background:#303032!important;color:#fff;box-shadow:none}
+.blackOrange .screen .rating,.blackOrange .rating{color:#ff8128}
+.blackOrange .face{display:block;background-image:url('../media/athletes.webp')!important;background-size:400% 300%!important;border:0;box-shadow:none;border-radius:50%}
+.blackOrange .screen .fmGroup h2{color:#fff;font-size:20px;letter-spacing:0}
+.blackOrange #app .screen .item:hover,.blackOrange .screen .target:hover{background:#ffffff08}
+.blackOrange :focus-visible{outline-color:#ff8638}
+body.blackOrange:not(.playing) nav#nav:not([hidden]){border:1px solid #515154;box-shadow:0 7px 23px #0009;background:#1b1b1bea;border-radius:26px;height:68px;padding:4px}
+body.blackOrange:not(.playing) #nav button{color:#fafafa;font-weight:700}
+body.blackOrange:not(.playing) #nav button.active{background:#ff6b00;color:#101011;border-radius:21px}
+body.blackOrange:not(.playing) #nav button.active svg{fill:#08080815;filter:none}
+.blackOrange .fmHero{background:linear-gradient(118deg,#141415,#30261f 88%,#a04409);border:1px solid #494342;box-shadow:none}
+.blackOrange .fmHero:before{background:linear-gradient(#151515ce,#10101065,#151515ee),url('../media/stands.webp') center/cover}
+.blackOrange .fmHero:after{background:linear-gradient(120deg,transparent 68%,#ff74061c 68% 72%,transparent 72% 74%,#ff6a001c 74%),radial-gradient(ellipse at right,#f7650038,transparent 58%)}
+.blackOrange .fmHeading button,.blackOrange .fmTime,.blackOrange .fmSummary,.blackOrange .fmHeading,.blackOrange .fmRange,.blackOrange .fmFixture span:nth-child(3),.blackOrange .fmFixture svg:last-child,.blackOrange .fmBars span{color:#dadadb}
+.blackOrange .fmHeading i{background:var(--bo);box-shadow:0 0 0 3px #ff6a0022}
+.blackOrange .screen .fmActions button{background:#222;color:white;border:1px solid #656565}
+.blackOrange .fmShort,.blackOrange .fmShort button,.blackOrange .fmShort button:nth-child(n) i,.blackOrange .screen .fmNoData,.blackOrange .screen .fmNumbers button,.blackOrange .screen .fmTabs,.blackOrange .fmTabs button,.blackOrange .fmPress,.blackOrange .fmFixture,.blackOrange .fmNumbers span,.blackOrange .bulletin{background:#202022;color:white;box-shadow:none;border-color:#363638}
+.blackOrange .fmShort,.blackOrange .fmShort button{background:none}
+.blackOrange .fmShort button:nth-child(n) i,.blackOrange .fmNoData svg{color:#ff7921}
+.blackOrange .screen .fmNumbers button[aria-pressed=true]{background:#392413;color:#ff8027;border-color:#ff6a00}
+.blackOrange .fmBars i{background:#343436}.blackOrange .fmBars{background:repeating-linear-gradient(0deg,transparent 0 20px,#ffffff14 20px 21px)}
+.blackOrange .fmFixture{background:none}
+.blackOrange .fmClub b,.blackOrange .fmNumbers b,.blackOrange .fmSide strong{font:italic 700 24px/1.1 var(--sport)}
+.blackOrange .fmClub b{font-size:30px}
+.blackOrange .fmSide strong{font-size:21px}
+.blackOrange .fmNumbers button:last-child b{font-size:20px}
+.blackOrange .fmNumbers span{background:none;color:#ccc}
+.blackOrange #app .screen1 .listcard,.blackOrange #app .marketbox,.blackOrange #app .squadgrid>.stack{background:none;border:none;padding:0;box-shadow:none}
+.boSquad,.boStar{position:relative;margin:-12px -14px 0;padding:18px 16px 22px;display:flex;flex-direction:column;justify-content:end;justify-content:flex-end;background:linear-gradient(0deg,#101011 0%,transparent 59%),url('../media/squad.webp') 50% 7%/cover;min-height:clamp(200px,61vw,300px);grid-column:1/-1}
+.boSquad h1,.boStar h1{align-self:flex-start}
+.boTools{gap:5px;margin:10px 0 6px}
+.blackOrange .screen .boTools select,.boTools button,.boLoans button{background:#1d1d1f;color:white;font-size:12px;padding:8px;border-radius:10px;border:1px solid #363638;min-width:0}
+.boTools button{color:#ff8030;display:flex;align-items:center}
+.blackOrange .screen1 .listcard .seg{position:static;margin-bottom:5px;background:#131314!important}
+.blackOrange .screen1 .listcard .seg button{font:700 19px/1 var(--sport);min-height:39px}
+.boLine{display:grid;width:100%;grid-template-columns:7% 44% 29% 20%;align-items:center;text-align:left;border-bottom:1px solid #3a3a3c;min-height:51px;font:600 15px/1.18 var(--sport);padding:6px 0}
+.boLine[hidden]{display:none}.boLine.boLabel{font-size:15px;color:#d2d2d3;min-height:30px}
+.boLine i{color:#ff740d;font:italic 800 21px var(--sport)}
+.boLine span:nth-child(2){display:flex;align-items:center;gap:5px;padding:0 6px}
+.boLine strong{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.blackOrange .boLine small{color:#eee;background:#272729;border-radius:5px;padding:3px 5px;font:600 13px var(--sport);margin:0}
+.boLine b{font-size:21px}.boLine>:last-child{text-align:right}
+.boLine .meter{display:block;margin-top:3px;height:6px;width:100%}.boLine .meter i{display:block;height:100%}
+.boLine:hover{background:#ffffff06}
+.blackOrange .screen .boHead select,.blackOrange .screen .boBooks select{border:1px solid #ff781f;border-radius:10px;padding:7px 10px;font:700 20px var(--sport);width:auto}
+.boBoard{height:clamp(377px,55vh,555px);position:relative;max-width:495px;margin:0 auto;background:#101011}
+.boBoard>svg{position:absolute;width:100%;height:100%;left:0;top:0}
+.boBoard button{display:grid;justify-items:center;position:absolute;transform:translate(-50%,-50%);width:19%;max-width:82px}
+.boBoard .face{border-radius:0;max-width:100%;mask-image:radial-gradient(ellipse 70% 95% at center,#000 44%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 70% 95% at center,#000 44%,transparent 80%)}
+.boBoard b{margin-top:-6px;position:relative;min-width:47px;border:1px solid #5d5d60;background:linear-gradient(#29292b,#090909);font:700 14px/1.15 var(--sport);color:#fff;padding:2px;border-radius:6px}
+.boPlan{margin:14px 0 9px;font:700 18px var(--sport)}
+.boPlan .seg{margin:0;flex:1;max-width:330px}
+.blackOrange .boPlan .seg button{padding:4px;min-height:29px;font:600 15px var(--sport)}
+.boSave{margin:7px 0 13px}
+.boStar{background:linear-gradient(90deg,#0e0e0f 0%,#0e0e0f70 42%,transparent 75%),url('../media/forward.webp') 68% 12%/cover;min-height:clamp(285px,77vw,365px);justify-content:space-between}
+.boStar button{max-width:61%;text-align:left;display:grid;justify-items:start;gap:4px;text-shadow:1px 1px 6px #000}
+.blackOrange .boStar button b{font-size:72px;color:var(--bo)}
+.boStar strong,.boStar button span{font:italic 700 28px/1 var(--sport)}
+.boStar button span{display:flex;align-items:center;gap:12px;font-size:21px}
+.boStar button span i{display:grid;place-items:center;width:35px;height:35px;border-radius:13px;background:var(--bo);color:black;font:800 27px/1 sans-serif;text-shadow:none}
+.blackOrange .boStar button small{color:#eee;background:#252526;padding:4px 7px;border-radius:6px;font-weight:700;margin:2px 0}
+.boLoans{justify-content:start;margin-bottom:12px}
+.blackOrange .screen .marketbox .targetInfo{display:grid;grid-template-columns:32px minmax(0,1fr) 28px 76px;gap:7px;text-align:left;align-items:center;font:600 16px/1.15 var(--sport)}
+.blackOrange .screen .marketbox .targetInfo strong{font-size:18px}.blackOrange .marketbox .targetInfo small{font-size:13px}
+.blackOrange .screen .target{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:3px;background:none;color:white;padding:7px 0}
+.blackOrange .screen .target .rating{background:none!important;color:#ff770c;font:italic 800 21px var(--sport)}
+.blackOrange .target button:last-child{background:none;color:#ccc}.blackOrange .target button[aria-pressed=true]{color:var(--bo)}
+.boBooks{display:grid;gap:22px}.boBooks>.split{margin-bottom:16px}
+.boBooks>.boTotals,.boTotals{display:grid;grid-template-columns:1fr 1fr;padding:14px 0;border-bottom:3px solid var(--bo);margin:10px 0}
+.boBooks .split>div>b{display:block;font:italic 800 37px/1.1 var(--sport)}
+.boChart{display:flex;position:relative;align-items:end;justify-content:space-around;margin:20px 0 5px;padding:0 0 2px;background:repeating-linear-gradient(0deg,transparent 0 39px,#38383a 39px 40px)}
+.boChart button{flex:1;color:#ccc;font-size:12px}
+.boChart button[aria-pressed=true]{color:#ff842a}
+.boChart button span{height:166px;display:flex;gap:3px;align-items:flex-end;justify-content:center;border-bottom:1px solid #989898;margin-bottom:5px}
+.boChart i{width:29%;max-width:22px;background:#ff6a00;border-radius:3px 3px 0 0}
+.boChart i+i{background:#99999c}.boChart small{position:absolute;top:44%;text-align:center;width:100%;pointer-events:none}
+.boTotals span{font-size:13px}.boTotals span+span{padding-left:18px;border-left:1px solid #575759}
+.boTotals b{display:block;font:italic 700 26px/1.2 var(--sport)}.boTotals span:first-child b,.boBooks .lined i{color:#ff7412}
+.boBooks .lined i{font:700 24px sans-serif}.boBooks .lined span{flex:1}.boBooks h2{margin-bottom:15px}
+@media(min-width:930px){.blackOrange #app .screen2,.blackOrange #app .screen7{max-width:1080px}.screen2{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.boStar{grid-column:1;position:sticky;top:12px;margin:0;min-height:395px;border-radius:20px}.boBooks{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.boSquad{margin:0;border-radius:16px;min-height:270px}.screen0 .fmShort{background:#171718}}
+@media(max-width:365px){.boLine strong{font-size:16px}.boLine small{font-size:11px}.blackOrange .screen .marketbox .targetInfo{grid-template-columns:25px minmax(0,1fr) 25px 62px;gap:4px;font-size:14px}.boBoard .face{width:46px!important;height:46px!important}.boPlan{font-size:15px;gap:6px}.blackOrange .boPlan .seg button{font-size:13px}.boTools select{max-width:34%}.blackOrange .screen .seg button{font-size:12px}}
+
+.blackOrange #app .lined b,.blackOrange dialog .lined b,.blackOrange #app .metric b,.blackOrange dialog .metric b,.blackOrange .screen .stat strong{color:#fafafa!important}
+.blackOrange.playing,.blackOrange.playing #app,.blackOrange .match,.blackOrange .match .matchtop{background:#101011!important;color:white}
+.blackOrange .match .board{background:linear-gradient(#101011,#282422);border-bottom:2px solid #ff6a00}
+.blackOrange .match .deck{background:#151516f7}
+.blackOrange .match #play,.blackOrange .match .analysis{background:#1c1c1d;color:#fafafa}
+.blackOrange .match .analysis .tabs button{background:#29292a;color:#eee}
+.blackOrange .match .analysis .tabs button.active,.blackOrange .match .deck #pause,.blackOrange .match .analysis .progress i{background:#ff6a00;color:#101011;box-shadow:none}
+.blackOrange .match .analysis .progress{background:#888}
+.blackOrange .match #numbers p,.blackOrange .match #numbers small{color:#ccc}
+body.blackOrange .metric,body.blackOrange dialog .metric{background:#242426!important;color:white}
+body.blackOrange dialog summary,body.blackOrange #app summary{color:#ff9349!important}
+.blackOrange .boBooks .lined i{font:700 19px system-ui,sans-serif}
