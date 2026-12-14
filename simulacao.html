@@ -5,7 +5,7 @@
 @media(orientation:portrait){canvas{height:min(124vw,65vh);aspect-ratio:4/5}body{align-items:start}.bar{flex-wrap:wrap}input{order:-1;flex-basis:100%}.bar button{flex:1}}
 @media(orientation:landscape) and (max-height:560px){header,footer p{display:none}main{width:100%;padding:0}canvas{height:calc(100svh - 54px);aspect-ratio:auto}.bar{padding:6px}.stage{border-radius:0}footer{position:absolute;top:2px;right:5px;padding:0}.tabs button{min-height:30px;font-size:10px;opacity:.88}}
 .stage.expand{position:fixed;inset:0;z-index:5}</style>
-<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 01</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
+<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 02</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
 <button id="pause" aria-label="Pausar"></button><button id="repeat" aria-label="Repetir lance"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 <input type="range" min="0" max="1000" value="0" aria-label="Posição no lance"><output></output><button id="speed">1×</button><button id="view">Diagonal</button><button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
 <footer><div class="tabs"><button>01 · Tabela</button><button>02 · Cruzamento</button><button>03 · Contra-ataque</button></div><p>Lances ensaiados &nbsp;·&nbsp; Toque no campo para pausar</p></footer></main>
@@ -99,20 +99,49 @@ function at(arr,t){
  return [mix(a[1],b[1],r),mix(a[2],b[2],r),mix(a[3]||0,b[3]||0,r)]
 }
 function pl(){return plays[scene]}
-function pos(n,t){return at(pl().tracks[n],t)}
+const smooth=x=>ease(cl(x)),pulse=(x,a,b,c)=>smooth((x-a)/(b-a))*smooth((c-x)/(c-b)),angle=Math.atan2,turn=(a,b,v)=>a+angle(sin(b-a),cos(b-a))*v;
+function pos(n,t){
+ const arr=pl().tracks[n];let i=1;while(i<arr.length-1&&t>arr[i][0])i++;
+ const l=arr[i-2],a=arr[i-1],b=arr[i],r=arr[i+1],D=b[0]-a[0],q=cl((t-a[0])/D);
+ function xy(k){
+ const m=(b[k]-a[k])/D,inter=(s,h)=>s*h<=0?0:2*s*h/(s+h);
+ const va=l?inter((a[k]-l[k])/(a[0]-l[0]),m):m*.83,vb=r?inter(m,(r[k]-b[k])/(r[0]-b[0])):0;
+ return mix(a[k],b[k],ease(q))+D*q*(1-q)*((1-q)*va-q*vb)
+ }
+ let x=xy(1),y=xy(2),curve=cl(D-1)*sin(q*pi)**2;
+ return [x,y+curve*(n===1?0:.56*sin(n*13+i*7))]
+}
 function dir(n,t){
- let a=pos(n,t-.22),b=pos(n,t+.22),dx=b[0]-a[0],dy=b[1]-a[1],v=hypot(dx,dy);
- if(n===1)return [ -1,0,v/.44 ];
- if(v<.06)return [n<7?-1:1,0,0]
- return [dx/v,dy/v,v/.44]
+ let a=pos(n,t-.08),b=pos(n,t+.08),dx=b[0]-a[0],dy=b[1]-a[1],v=hypot(dx,dy);
+ return v<.001?[n<7?-1:1,0,0]:[dx/v,dy/v,v/.16]
+}
+// Phase is integrated from the ground speed. A planted ankle stays at a fixed pitch coordinate.
+function motion(n,t){
+ let p=pl(),cache=p.gait||(p.gait={});
+ if(!cache[n]){
+ let phases=[0],contact=p.touch.find(k=>k[2]===n);
+ for(let j=1;j<=1440;j++){
+ let speed=dir(n,j/120)[2];
+ phases.push(phases[j-1]+min(2.08,.78+speed*.24)*cl(speed/.57)/120)
+ }
+ let offset=contact?.length?-.5-phases[round(120*contact[1])]:n*.347;
+ cache[n]=phases.map(v=>v+offset)
+ }
+ let u=cl(t*120,0,1439),i=floor(u),a=cache[n];return mix(a[i],a[i+1],u-i)
 }
 function carry(n,t,a,b){
  let [x,y]=pos(n,t),[dx,dy,v]=dir(n,t);
- if(scene===1&&n===9)return [x+.12,y-.17,1.95]
- let f=cl(min(t-a,b-t)*4),q=.48+f*(.14-.14*cos((t-a)*pi*4));
- let next=pl().touch.find(k=>k[0]>b),aim=next?pos(next[2],next[0]):pl().flight[0].slice(1),w=ease(cl(1-(b-t)/.4)),len=hypot(aim[0]-x,aim[1]-y);
- dx=mix(dx,(aim[0]-x)/len,w);dy=mix(dy,(aim[1]-y)/len,w);
- return [x+dx*q,y+dy*q,.125+f*.045*abs(sin((t-a)*pi*2))]
+ if(scene===1&&n===9)return [x+.19,y-.09,1.99]
+ let next=pl().touch.find(k=>k[0]>b),aim=next?pos(next[2],next[0]):pl().flight[0].slice(1);
+ let rot=angle(dy,dx),out=angle(aim[1]-y,aim[0]-x),w=smooth(1-(b-t)/.43);
+ let ph=motion(n,t)+.075,cycle=ph-floor(ph),f=smooth((t-a)/.24)*smooth((b-t)/.34),
+ q=mix(.42,.53,w)+f*(.035+min(.62,v*.119)*4*cycle*(1-cycle)),side=.085*(1-w);
+ if(t-a<.32&&a>0){
+ let prev=pl().touch.find(k=>k[1]===Math.max(...pl().touch.filter(o=>o[1]<a).map(o=>o[1])));
+ let source=pos(prev[2],prev[1]);rot=turn(rot,angle(source[1]-y,source[0]-x),1-smooth((t-a)/.32))
+ }
+ rot=turn(rot,out,w);
+ return [x+cos(rot)*q-sin(rot)*side,y+sin(rot)*q+cos(rot)*side,.12+f*.055*4*cycle*(1-cycle)]
 }
 function ball(t){
  let {touch,flight}=pl();
@@ -131,50 +160,118 @@ function ball(t){
 }
 const skins=[['#874126','#c77b4c','#ffbe86'],['#53271e','#924931','#cb7c50'],['#381b1a','#683328','#a2593d']];
 function runner(n,t){
- let [x,y]=pos(n,t),[u,v,speed]=dir(n,t),f=A*u+B*v,d=A*v-B*u;
- let strike=pl().touch.find(k=>k[2]===n),kick=strike?cl(1-abs(t-strike[1])/.24):0,head=scene===1&&n===9,jump=head?cl(1-((t-7.45)/.34)**2)*.36:0;
- let shot=pl().touch.slice(-1)[0][1],dive=n===1?ease(cl((t-shot-.01)/(scene===1?.38:.49))):0,side=scene===2?-1:1;
- let [px,py]=P(x,y,jump),kit=n===1?['#18291f','#cf7213','#ffb51b','#fff474']:n>6?['#112442','#0859b6','#249fea','#edffff']:['#080e20','#121e43','#243460','#49619a'],skin=skins[[0,0,2,0,1,1,0,2,1,0,1,0][n]],light=n>6?'#f8ffff':n===1?'#f49c15':'#192851',dark=n>6?'#a1c0d8':'#0a1327';
- let step=0,arr=pl().tracks[n];for(let i=1;i<arr.length;i++){let a=arr[i-1],b=arr[i];step+=hypot(b[1]-a[1],b[2]-a[2])*cl((t-a[0])/(b[0]-a[0]))}
- let ph=step*2.24+n*2,r=cl(speed/3),bob=1.9*abs(sin(ph))*r,celebrate=pl().goal&&t>shot+.64&&n>6;
- if(head)kick=0;
- if(kick){let pt=carry(n,strike[1],...strike),base=pos(n,strike[1]),dx=(pt[0]-base[0])/.48,dy=(pt[1]-base[1])/.48;f=mix(f,A*dx+B*dy,kick);d=mix(d,A*dy-B*dx,kick)}
- g.save();g.translate(round(px),round(py));g.scale(S/21,S/21);
- if(n===1){g.translate(0,-sin(pi*dive)*14-6*dive);g.rotate(side*1.44*dive);r=0}
- g.lineCap='round';
- function limb(a,b,w,c,h){line(a,b,'#0d152bc0',w+1.7);line(a,b,c,w);if(h)line([a[0]-.8,a[1]-1],[b[0]-.8,b[1]-1],h,w*.47)}
- let hip=-17-bob,lean=f*(2+r*1.7+kick*2),sh=hip-10,spread=max(.42,abs(d)),near=f>0?1:-1;
- function leg(k){
- let z=sin(ph)*k*r,up=max(0,-cos(ph)*k)*r,travel=mix(z*10,k>0?12:-2,kick),off=k*3.5*spread;
- let foot=[off+f*travel,-1-up*6*(1-kick)+d*travel*.54-(k>0?kick*2:0)],knee=[off*.83+f*(travel*.5+3+up*3),hip*.52+travel*d*.31-up*3-kick*3],top=[off*.6,hip];
- limb(top,knee,5.4,skin[1],skin[2]);limb(top,[mix(top[0],knee[0],.52),mix(top[1],knee[1],.52)],6.7,dark,light);
- limb(knee,foot,4.3,kit[1],kit[3]);line([knee[0]-1.7,knee[1]],[knee[0]+1.7,knee[1]],kit[2],1.5)
- limb(foot,[foot[0]+3*f,foot[1]+d],3,'#101222',n%2?'#ff702a':'#e8e7d9')
+ let [x,y]=pos(n,t),[vx,vy,speed]=dir(n,t),yaw=angle(vy,vx),ph=motion(n,t),cycle=ph*2*pi,r=cl(speed/4.8),run=cl(speed/1.8),keeper=n===1,head=n===9&&scene===1;
+ let p=pl(),contact=p.touch.find(k=>k[2]===n),shot=p.touch[p.touch.length-1][1],dt=contact?t-contact[1]:99,
+ wind=head?0:pulse(dt,-.39,-.15,0),strike=head?0:pulse(dt,-.145,.045,.32),swing=head?0:pulse(dt,-.04,.13,.39),
+ prep=contact&&!head?smooth((dt+.32)/.21)*smooth((.33-dt)/.16):0,
+ receive=contact&&!head&&contact[0]?pulse(t-contact[0],-.2,0,.26):0,
+ jump=head?cl(1-((dt+.025)/.34)**2):0,
+ dive=keeper?smooth((t-shot+.04)/(scene===1?.42:.52)):0,side=scene===2?-1:1;
+ let look=ball(max(0,t+(n<7?-.07-(n%4)*.041:.06))),watch=angle(look[1]-y,look[0]-x),face=keeper?pi:yaw;
+ if(prep){let dest=ball(contact[1]+.12),base=pos(n,contact[1]);face=turn(face,angle(dest[1]-base[1],dest[0]-base[0]),prep)}
+ if(head)face=turn(face,.18,jump)
+ let pivot=face,frames=p.heading||(p.heading={});
+ if(!frames[n]){
+ let a=[],prev=n===1?pi:0;
+ for(let j=0;j<=570;j++){
+ let time=j/50,[tx,ty]=pos(n,time),[ux,uy,spd]=dir(n,time),target=ball(max(0,time+(n<7?-.07-(n%4)*.041:.05))),goal=angle(target[1]-ty,target[0]-tx),heading=angle(uy,ux);
+ if(keeper)heading=pi;
+ else if(n<7){
+ let diff=abs(angle(sin(goal-heading),cos(goal-heading)));
+ heading=diff>2.12?goal:turn(heading,goal,.94-.6*cl(spd/4));
+ }else if(spd<.35)heading=prev;
+ if(j===0)prev=heading;
+ prev+=cl(angle(sin(heading-prev),cos(heading-prev)),-.098,.098);a.push(prev)
  }
+ frames[n]=a
+ }
+ let snaps=frames[n],index=t*50;
+ face=turn(mix(snaps[floor(index)],snaps[floor(index)+1],index%1),pivot,max(jump,prep));
+ let f=cos(face),h=sin(face),fx=A*f+B*h,fy=A*h-B*f,
+ cheer=p.goal&&n>6?smooth((t-shot-.62-.09*(n%4))/.44):0,
+ crouch=(keeper?.15:.025)+receive*.08+wind*.09+(head?.14*pulse(dt,-.61,-.4,-.23):0),
+ lift=jump*.36+(keeper?(scene===1?1.15*pulse(t-shot,0,.30,.61):.71*sin(pi*dive)):0),baseZ=.881-crouch-.045*run*cos(cycle*2)+.036*r+.012*sin(t*4+n),
+ twist=.065*sin(cycle)*run+.105*wind-.12*strike,
+ lean=.045+.175*r+.11*receive+.08*wind-.14*swing+(head?jump*(smooth((dt+.16)/.22)*.36-.15):0),
+ sway=.03*cos(cycle)*run+.095*prep;
+ const origin=P(x,y),tilt=side*dive*(1.56-.17*pulse(t-shot,.49,.59,.78)),ca=cos(tilt),sa=sin(tilt);
+ function pt(a,l,z){
+ let cross=l*ca-(z-.85)*sa,alt=(z-.85)*ca+l*sa+.85-.67*dive+lift;
+ return [origin[0]+S*(fx*a-fy*cross),origin[1]+S*(.61*(fy*a+fx*cross)-.83*alt)]
+ }
+ let skin=skins[[0,0,2,0,1,1,0,2,1,0,1,0][n]],home=n>6,
+ kit=keeper?['#762e08','#f4890e','#ffe052']:home?['#0c3f8d','#137acb','#63d4ff']:['#080e24','#172752','#3b5588'],
+ shorts=home?['#626f91','#ccddea','#fff']:['#070c1c','#111935','#343d56'],
+ sock=home?['#06428e','#1974c8','#e6ffff']:kit,boot=['#0d111d','#1d1720',n%3?'#f2eee1':'#ff7716'];
+ function between(a,b,q){return [mix(a[0],b[0],q),mix(a[1],b[1],q)]}
+ function form(a,b,w,z,pal){
+ let dx=b[0]-a[0],dy=b[1]-a[1],L=hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ if(nx<0){nx=-nx;ny=-ny}
+ let edge=(a,w)=>[a[0]+nx*w*S,a[1]+ny*w*S];
+ let strip=(c,k,l)=>poly(c,edge(a,w*k),edge(a,w*l),edge(b,z*l),edge(b,z*k));
+ strip(pal[0],-1,1);strip(pal[1],-.93,.59);strip(pal[2],-.92,-.43);
+ oval(...a,w*S,w*S*.77,pal[1]);oval(...b,z*S,z*S*.77,pal[1])
+ }
+ let near=fx>0?1:-1;
+ function leg(k){
+ let phase=ph+(k<0?.5:0),q=phase-round(phase),freq=min(2.08,.78+.24*speed)*cl(speed/.57);
+ let support=mix(.23,.123,r),v=cl((abs(q)-support)/(.5-support)),base=pos(n,t-cl(q/max(.24,freq),-.45,.45));
+ let dx=base[0]-x,dy=base[1]-y,lateral=keeper?.265:.119;
+ let a=(dx*f+dy*h),l=k*lateral+dy*f-dx*h,z=.074;
+ if(abs(q)>support){
+ let s=q>0?v*.5:1-v*.5;
+ a=mix(a,(-.47*cos(pi*s)+.045)*run*cos(yaw-face),smooth(v*3));
+ l=mix(l,k*lateral-.32*run*cos(pi*s)*sin(yaw-face),smooth(v*3));z+=run*(.115+.31*r)*sin(pi*s)**1.35*(1+.4*cos(pi*s));
+ }
+ if(k===1&&prep){a=mix(a,-.54*wind+.51*strike+.23*swing,prep);z+=.38*wind+.045*strike+.41*swing;l=mix(l,.075,prep)}
+ if(k===-1&&prep){a=mix(a,-.09-dt*1.12,prep);l=mix(l,-.15,prep);z=mix(z,.07,prep)}
+ if(contact&&!head&&k===1&&t>=contact[0]-.2&&t<contact[1]-.18){
+ let tap=max(receive,pulse(q,-.23,-.075,.04));
+ if(tap){let q0=ball(t),ex=q0[0]-x,ey=q0[1]-y;a=mix(a,cl(ex*f+ey*h-.12,-.4,.45),tap);l=mix(l,cl(ey*f-ex*h,-.25,.29),tap);z=mix(z,.1,tap)}
+ }
+ z+=jump*(k>0?.36:.19);a-=jump*.25;
+ if(keeper){l=mix(l,k*.13,dive);a=mix(a,k*.12,dive);z+=dive*(k>0?.22:.04)}
+ let hipZ=baseZ,hip=pt(0,k*.094,hipZ),ankle=pt(a,l,z),height=hipZ-z,dist=hypot(height,a)||1;
+ let bend=Math.sqrt(max(.001,.465**2-dist**2*.25)),knee=pt(a*.5+bend*height/dist,l*.7+k*.04,(hipZ+z)*.5+bend*a/dist);
+ form(hip,knee,.106,.074,skin);form(hip,between(hip,knee,.61),.134,.119,shorts);
+ form(between(knee,ankle,.08),ankle,.079,.048,sock);line(between(knee,ankle,.19),between(knee,ankle,.22),sock[2],S*.128);
+ form(ankle,pt(a+.165,l+.022*k,z-.014-(z>.2?.075:0)),.066,.058,boot)
+ }
+ let shoulder=baseZ+.505-.06*r,bal=prep+receive*.6+jump*.72;
  function arm(k){
- let a=[lean+k*4*spread,sh+1],s=-k*sin(ph)*r,el=[a[0]+k*3+f*s*5,sh+7+d*s*3],hand=[el[0]+f*(4+s*3)+k,el[1]+2-s*5];
- if(celebrate||dive>.03){el=[a[0]+k*4,sh-5];hand=[el[0]+k*2,sh-11]}
- limb(el,hand,3.3,skin[1],skin[2]);limb(a,el,4.6,kit[1],kit[2]);if(n===1)oval(...hand,3,3,'white')
+ let swingArm=-k*cos(cycle-.45)*run,raise=max(cheer*(.72+.28*sin(7*t+n)),dive*(1-.57*smooth((t-shot-.59)/.54)));
+ let root=pt(lean+k*twist,sway+k*.19,shoulder),el=pt(lean-.095+swingArm*.26,sway+k*(.255+.186*bal+.13*raise),shoulder-.29+.13*abs(swingArm)+.17*bal+.44*raise),
+ hand=pt(lean+.085+swingArm*.33,sway+k*(.23+.38*bal+.165*raise),shoulder-.51+.31*run+.164*swingArm+.42*bal+.83*raise);
+ if(keeper&&scene===1){
+ let hit=pulse(t-shot,.08,.31,.52),target=P(-1.1,2.52+k*.095,1.58+k*.055);
+ hand=between(hand,target,hit);el=between(el,between(root,target,.53),hit*.97)
+ }
+ form(el,hand,.062,.041,skin);form(root,el,.085,.055,skin);form(root,between(root,el,.63),.099,.085,kit);
+ oval(...hand,S*(keeper?.096:.052),S*(keeper?.08:.063),keeper?'#f4f7df':skin[2])
  }
  arm(-near);leg(-near);leg(near);
- limb([0,hip],[lean,sh],10.7,kit[1],kit[2]);
- if(n>6)for(let w of [-4,0,4])line([lean+w,sh-1],[w,hip+1],'#ecffff',2)
- line([lean-3,sh-3],[lean+3,sh-3],kit[3],2)
- if(d<-.25){g.fillStyle=n>6?'#112f59':'white';g.font='bold 9px Arial';g.textAlign='center';g.fillText(n,lean*.55,hip-1)}
- arm(near);
- let hx=lean+f*1.4,hy=sh-7;
- oval(hx,hy,4.8,5.6,'#161321');oval(hx+f*.65,hy+.4,4,4.8,skin[1]);box(hx+f*2-1,hy,2,2,skin[2]);
- let hair=n===7?'#ead597':n===4?'#563325':'#211b25';
- oval(hx-f*.6,hy-2,4.5,n===10?4.6:3.7,hair);box(hx-f*3-1,hy-2,2,4,hair);if(d<-.56)oval(hx,hy,4,3.8,hair)
- g.restore()
+ let waist=pt(0,0,baseZ),chest=pt(lean,sway,shoulder);
+ form(waist,chest,.172,.223,kit);
+ if(home)for(let k of [-1,0,1])line(pt(.011,k*.11,baseZ),pt(lean+twist*k*.5,sway+k*.13,shoulder+.012),'#effaff',S*.055)
+ line(pt(lean+twist,sway+.15,shoulder+.018),pt(lean-twist,sway-.15,shoulder+.018),kit[2],S*.055)
+ if(fy<-.22&&!keeper){let mid=between(waist,chest,.39);g.textAlign='center';g.font='900 '+round(.32*S)+'px Arial';g.fillStyle=home?'#071e56':'#fff';g.fillText(n,...mid)}
+ let neck=pt(lean+.035,sway,shoulder+.09);
+ form(chest,neck,.08,.073,skin);arm(near);
+ let lookAt=face+sin(watch-face)*(keeper?.57:contact&&t>=contact[0]&&t<contact[1]?.05:.46),dx=A*cos(lookAt)+B*sin(lookAt),dy=A*sin(lookAt)-B*cos(lookAt);
+ let [cx,cy]=pt(lean+.055,sway,shoulder+.205);
+ let hair=n===7?'#d6ac66':n===4?'#48261f':'#191821';
+ oval(cx,cy,S*.137,S*.15,skin[0]);oval(cx+dx*S*.037,cy+S*.012,S*.114,S*.125,skin[1]);
+ if(dy>-.65)box(cx+S*(dx*.125-.022),cy+.008*S,.052*S,.058*S,skin[2])
+ oval(cx-dx*S*.024,cy-.05*S,S*(n===10?.156:.139),S*(.103-.047*dy+(n===10?.025:0)),hair)
+ oval(cx-dx*S*.096,cy-.01*S,S*.054,S*.074,hair)
 }
 function draw(){
  let b=ball(T),p=pl(),portrait=W<H;
- A=cos([.56,.29,.81][cam]);B=sin([.56,.29,.81][cam]);
- S=min(W/(portrait?20:35),H/19)*[1,.74,1.17][cam];
+ A=cos([.49,.24,.76][cam]);B=sin([.49,.24,.76][cam]);
+ S=min(W/(portrait?17:28),H/16)*[1,.72,1.32][cam];
  X=0;Y=0;
  for(let j=-9;j<=9;j++){let pt=ball(cl(T+.09+j*.072,0,p.end)),weight=(10-abs(j))/100;X+=pt[0]*weight;Y+=pt[1]*weight}
- X=min(portrait?-4:-7,X+(portrait?1.35:3.35));Y*=portrait?.91:.82;
+ X=min(portrait?-2.8:cam===2?-4.65:-6.6,X+(portrait?1.16:cam===2?2.23:3.35));Y*=portrait?.91:.82;
  if(portrait)Y*=1-.28*ease(cl((X+10)/6));
  g.imageSmoothingEnabled=false;g.lineCap='butt';pitch();
  let objects=[];
@@ -183,7 +280,7 @@ function draw(){
  oval(u+S*.13,v+S*.02,S*.44,S*.14,'#07182757');oval(u,v,S*.24,S*.09,'#09231e60')
  objects.push([v,()=>runner(n,T)])
  }
- let [bx,by]=P(...b),[sx,sy]=P(b[0],b[1]),r=max(3.6,S*.188);
+ let [bx,by]=P(...b),[sx,sy]=P(b[0],b[1]),r=max(3.6,S*.154);
  oval(sx,sy,r*1.1,r*.62,'#17201899')
  objects.push([sy+S,()=>{oval(bx,by,r+1,r+1,'#171d2c');oval(bx,by,r,r,'#fff');for(let i=0;i<3;i++){let q=T*13+i*2.1;oval(bx+cos(q)*r*.59,by+sin(q)*r*.6,r*.31,r*.31,'#152137')}}])
  objects.push([P(0,3.66)[1],goal]);objects.sort((a,b)=>a[0]-b[0]);for(let ob of objects)ob[1]()
@@ -196,7 +293,7 @@ function draw(){
  g.restore();
  if(!drag)$('input').value=1000*T/p.end;$('output').textContent=T.toFixed(1)+' / '+p.end+' s'
 }
-function resize(){let q=cv.getBoundingClientRect(),scale=min(1.6,900/q.width,720/q.height);W=cv.width=round(q.width*scale);H=cv.height=round(q.height*scale);draw()}
+function resize(){let q=cv.getBoundingClientRect(),scale=min(2,1130/q.width,920/q.height);W=cv.width=round(q.width*scale);H=cv.height=round(q.height*scale);draw()}
 let drag=false,prev=0;
 function tick(now){if(run&&!drag&&prev){T+=min(.08,(now-prev)/1000)*rate;if(T>pl().end)choose((scene+1)%3);draw()}prev=now;requestAnimationFrame(tick)}
 function play(on){run=on;$('#pause').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="'+(run?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('#pause').ariaLabel=run?'Pausar':'Continuar'}
