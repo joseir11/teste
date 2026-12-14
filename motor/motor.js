@@ -93,7 +93,7 @@ function simulate(key,clubs=[{},{}],options={}){
  let best,top=-1e5;
  for(let b of actors){
  if(b.off||time<b.freeze||b===a||a.team!==b.team||b.i===1)continue;
- let dx=b.x-a.x,dy=b.y-a.y,len=hypot(dx,dy);if(len<4||len>39)continue;
+ let dx=b.x-a.x,dy=b.y-a.y,len=hypot(dx,dy);if(len<4||len>39||isOffside(b,a.d))continue;
  let gap=nearest(b.x,b.y,1-a.team)[1],lane=10;
  for(let c of actors)if(!c.off&&c.team!==a.team){
  let f=((c.x-a.x)*dx+(c.y-a.y)*dy)/(len*len);
@@ -129,7 +129,7 @@ function simulate(key,clubs=[{},{}],options={}){
  wall.slice(0,3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
  }
  if(type==='free'||type==='offside'){
- if(52.5+(bx+52.5)*d<42){for(const b of actors)if(b!==a&&!b.off&&b.team===a.team&&b.i>1){let base=shape[b.i];b.x=cl(-52.5+d*(base[0]-38),-102,-3);b.y=cl(base[1]*d*1.22,-30,30);b.u=b.v=0;}}
+ if(52.5+(bx+52.5)*d<48){for(const b of actors)if(b!==a&&!b.off&&b.team===a.team&&b.i>1){let base=shape[b.i];b.x=cl(bx+d*(b.i<6?12+(b.i%2)*9:b.i<9?30:48),-102,-3);b.y=cl(base[1]*1.45+(b.i%2?4:-4),-30,30);b.u=b.v=0;}}
  for(const b of actors)if(!b.off&&b.team!==a.team){
  let dx=b.x-bx,dy=b.y-by,dist=hypot(dx,dy);
  if(dist<9.15){if(dist<.01){dx=-d;dy=0;dist=1}b.x=cl(bx+dx/dist*9.2,-104.65,-.35);b.y=cl(by+dy/dist*9.2,-32,32)}
@@ -166,7 +166,7 @@ function simulate(key,clubs=[{},{}],options={}){
  if(owner&&owner!==runner&&!runner.off&&time>=dead&&!resetAt&&progress>41&&progress<88&&
     age<.105&&runner.breakUntil<time&&rand()<.48*plan.vertical){
    runner.breakUntil=time+2.9;
-   runner.breakX=d*lastDefender+d*cl(2.8+(72-skill(runner,8))*.08+rand()*3,1,7)
+   runner.breakX=d*lastDefender-d*(.7+rand()*1.5)
  }
  if(loose){
  bx=cl(bx+loose.u/hz,-104.45,-.55);by=cl(by+loose.v/hz,-32,32);bz=max(.12,bz-.24);
@@ -185,9 +185,9 @@ function simulate(key,clubs=[{},{}],options={}){
  }
  else if(type==='penalty')kick(null,true,false,true);
  else if(type==='free'&&range<27&&abs(by)<17&&rand()<.78){record('FALTA DIRETA');kick(null,true);flight.wall=true}
- else{let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,type==='throw')}
+ else if(type==='throw'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass){kick(pass,false,false,false,true);actions[a.n][actions[a.n].length-1].kind='throw';flight.loft=2.1;flight.duration=max(.45,hypot(flight.tx-flight.x,flight.ty-flight.y)/12);}}else{let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,type==='offside')}
  }
- else if(a.i!==1&&age>.28&&gap<1.12&&time-lastSlide>1.6&&time>=press.freeze&&rand()<rls.riscoCarrinho){
+ else if(a.i!==1&&age>.28&&gap<1.45&&time-lastSlide>1.3&&time>=press.freeze&&rand()<rls.riscoCarrinho){
  lastSlide=time;
  let behind=(press.x-a.x)*a.d<0;
  let illegal=rand()<cl(rls.falta+strictness+(behind?.16:0)+(skill(a,2)-skill(press,5))*.006,.12,.87);
@@ -293,7 +293,7 @@ function simulate(key,clubs=[{},{}],options={}){
  }else if(f.wall&&r<.9&&bz<1.93&&nearest(bx,by,1-f.side)[1]<.66){
  freeBall(f);loose.u*=-.7;loose.v+=rand()*5-2.5;record('BARREIRA')
  }else if(r>=1){
- if(f.save){if(hypot(bx-f.keeper.x,by-f.keeper.y)>1.28||rand()<.13){freeBall(f);loose.u*=-.75;record('REBOTE')}else if(rand()<.52)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
+ if(f.save){if(hypot(bx-f.keeper.x,by-f.keeper.y)>1.28||rand()<.13){freeBall(f);loose.u*=-.75;record('REBOTE')}else if(rand()<.65)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
  else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;let decisive=scores[f.side]===scores[1-f.side]+1;let styles=['corrida','coletiva','bracos','assistencia'];let style=styles[Math.floor(rand()*styles.length)];let duration=decisive?9:7;celebration={side:f.side,scorer:f.a,start:time,style,x:cl(f.a.x+f.a.d*4,-100,-5),y:f.a.y<0?-29:29};resetAt=time+duration;act(f.a,'goal');record('GOL!',duration);logs[logs.length-1].celebration=style;logs[logs.length-1].player=f.a.n}else record('PRA FORA',1.8)}
  }
  }else if(flight.out){let q=cl((time-resetAt+1.25)/.69);bx=mix(flight.hit[0],flight.exit[0],q);by=mix(flight.hit[1],flight.exit[1],q);bz=mix(flight.hit[2],.12,q)+sin(q*pi)*1.17}
