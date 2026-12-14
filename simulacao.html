@@ -106,13 +106,13 @@ function official(n,t){
  let [x,y]=pos(n,t),[u,v]=P(x,y),ref=n===23;
  let card=ref&&game.logs.find(e=>e.t<=t&&t-e.t<1.6&&['AMARELO','VERMELHO','SEGUNDO AMARELO'].includes(e.s));
  if(card){let [cx,cy]=P(x,y,2.3);box(cx,cy,max(6,S*.24),max(9,S*.35),card.s==='AMARELO'||card.s==='SEGUNDO AMARELO'&&t-card.t<.65?'#ffdd18':'#fc3030')}
- let signal=game.logs.find(e=>e.t<=t&&t-e.t<1.32&&['FALTA','PÊNALTI','IMPEDIMENTO','LATERAL','ESCANTEIO','GOL!','PRA FORA'].includes(e.s));
+ let signal=game.logs.find(e=>e.t<=t&&t-e.t<1.32&&(ref?['FALTA','PÊNALTI','IMPEDIMENTO','LATERAL','ESCANTEIO','GOL!','PRA FORA']:['IMPEDIMENTO','LATERAL','ESCANTEIO','PRA FORA']).includes(e.s));
  let up=signal&&(!ref?((x< -52.5)===(ball(signal.t)[0]<-52.5)):true);
  let sign=n===25?-1:1;
  if(ref&&up){
  let a=P(x,y,cam===0?2.03:1.39);line(a,[a[0]+S*.83,a[1]-S*.16],'#ffc38a',max(1.5,S*.104));
  }else if(!ref){
- let a=P(x,y,1.05),e=[a[0]+sign*S*(up?.22:.61),a[1]+S*(up?-1.32:.34)];
+ let a=P(x,y,1.05),e=[a[0]+sign*S*(up?.22:.12),a[1]+S*(up?-1.32:.85)];
  line(a,e,'#f7efe5',max(1.3,S*.06));let size=max(5,S*.49);
  box(e[0],e[1],size,size,'#fff12b');box(e[0],e[1],size/2,size/2,'#ff3d11');box(e[0]+size/2,e[1]+size/2,size/2,size/2,'#ff3d11')
  }
@@ -127,13 +127,13 @@ function goal(left=false){
  line(p(0,-3.66,2.44),p(0,3.66,2.44),'#fff',w)
 }
 const smooth=x=>ease(cl(x)),pulse=(x,a,b,c)=>smooth((x-a)/(b-a))*smooth((c-x)/(c-b)),angle=Math.atan2,turn=(a,b,v)=>a+angle(sin(b-a),cos(b-a))*v;
-const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20,limit=180*hz;
+const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20;let limit=360*hz;
 let game;
 function simulate(key){
  let teams=[{},{}];
  try{teams=Farofa.clubes(JSON.parse(localStorage.getItem('farofa-local-v4')))}catch{}
  for(let j=0;j<2;j++)teams[j].plano=$('#plan'+j).value;
- let match=Farofa.simular(key,teams);
+ let match=Farofa.simular(key,teams);limit=match.frames.length-1;
  const labels={equilibrado:'Equilíbrio',pressao:'Pressão',contra:'Contra-ataque',alas:'Pelas alas',posse:'Posse',bloco:'Bloco baixo'};
  $('#info').textContent=teams.map((c,i)=>(c.elenco?'Carreira':'Teste')+' · '+labels[match.plans[i].plano]).join('   ×   ')+'  •  #'+key;
  return match
@@ -395,7 +395,7 @@ function draw(){
  objects.push([sy+S*min(1,b[2]*.7),()=>{oval(bx,by,r+1,r+1,'#171d2c');oval(bx,by,r,r,'#fff');for(let i=0;i<3;i++){let q=T*13+i*2.1;oval(bx+cos(q)*r*.59,by+sin(q)*r*.6,r*.31,r*.31,'#152137')}}])
  objects.push([P(0,3.66)[1],()=>goal()],[P(-105,3.66)[1],()=>goal(true)]);objects.sort((a,b)=>a[0]-b[0]);for(let ob of objects)ob[1]()
 
- let done=T>=180,score=now.scores.join("-");
+ let done=T>=game.end,score=now.scores.join("-");
  let z=cam===0?1:cl(round(W/405),1,2),big=z+1;
  g.save();g.lineWidth=1;g.translate(6*z,4*z);if(cam===0&&W>700)g.scale(1.32,1.32);
  box(-6*z,-4*z,136*z,31*z,'#38495666');
@@ -409,8 +409,16 @@ function draw(){
  pixelText(score,62*z,2*z,big);
  if(done||now.notice==='GOL!'||now.notice==='DEFESA!')pixelText(done?'FIM':now.notice,62*z,31*z,big,'#ffdf70');
  g.restore();
- let sec=floor(T*30),clock=String(floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
- box(W-51*z,0,51*z,29*z,'#38495666');pixelText(clock,W-26*z,5*z,big);pixelText(T>=90?'2T':'1T',W-26*z,19*z,z)
+ if(now.celebration){
+ let event=game.logs.findLast(e=>e.s==='GOL!'&&e.t<=T),elapsed=T-(event?.t??T);
+ let scale=.8+.2*cl(elapsed/.35)+.12*sin(cl(elapsed/.7)*pi);
+ g.save();g.translate(W/2,H*.36);g.scale(scale,scale);g.globalAlpha=cl(elapsed/.15);
+ g.fillStyle='#102a37dd';g.fillRect(-W*.31,-H*.09,W*.62,H*.18);
+ g.font='italic 900 '+Math.round(min(W*.16,H*.15))+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=12;g.fillText('GOL!',0,-H*.015);
+ g.shadowBlur=0;g.font='bold '+Math.round(max(12,H*.035))+'px Arial';g.fillText(now.celebration.side===0?'PAYSANDU':'REMO',0,H*.065);g.restore();
+ }
+ let sec=floor((now.half===2?180+T-(180+(game.added?.[0]||0)):T)*15),clock=String(floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+ box(W-51*z,0,51*z,29*z,'#38495666');pixelText(clock,W-26*z,5*z,big);pixelText(now.half===2?'2T':'1T',W-26*z,19*z,z)
  if(cam!==0){let rw=round(min(W*.25,H*.319)),rh=round(rw*.54),rx=round((W-rw)/2),ry=H-rh-5;
  box(0,H-21*z,W,21*z,'#59657691');box(rx,ry,rw,rh,'#46524896');
  g.strokeStyle='#ffffffcf';g.lineWidth=1.45;g.strokeRect(rx,ry,rw,rh);
@@ -426,7 +434,7 @@ function draw(){
  let msg=done?'FIM DE JOGO':now.notice;
  if(msg){g.font='bold '+max(11,z*8)+'px Arial';g.textAlign='center';let w=msg.length*max(8,6*z)+24;box(W/2-w/2,H-25*z,w,21*z,'#11182be6');g.fillStyle='#fff';g.fillText(msg,W/2,H-11*z)}
  }
- if(!drag)$('input').value=1000*T/180;
+ if(!drag)$('input').value=1000*T/game.end;
  let stamp=v=>floor(v/60)+':'+String(floor(v)%60).padStart(2,'0');
  $('output').textContent=stamp(T)+' / 3:00';
  let [l,right]=now.stats,share=round(100*l[3]/(l[3]+right[3]||1));
@@ -455,20 +463,20 @@ $('#sound').onclick=async()=>{
 }
 function tick(now){if(run&&!drag&&prev&&!document.hidden){let old=T;T+=min(.4,(now-prev)/1000)*rate;
  if(sound&&game.logs.some(e=>e.t>old&&e.t<=T&&['FALTA','IMPEDIMENTO','GOL!','2º TEMPO','REINÍCIO'].includes(e.s)&&!(e.s==='FALTA'&&game.logs.some(v=>v.t===e.t&&v.s==='VANTAGEM'))))whistle();
- if(T>=180){whistle(3);T=180;play(false)}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
+ if(T>=game.end){whistle(3);T=game.end;play(false)}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
 function play(on){run=on;$('#pause').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="'+(run?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('#pause').ariaLabel=run?'Pausar':'Continuar'}
 function clips(){
  let select=$('#clips');select.innerHTML='<option value="">Rever lance</option>';
  let names=new Set(['BARREIRA','LATERAL','FALTA DIRETA','IMPEDIMENTO','PÊNALTI','VANTAGEM','REBOTE','AMARELO','SEGUNDO AMARELO','VERMELHO','CHUTE','GOL!','CARRINHO','ESCANTEIO','FALTA','CABEÇADA','CRUZAMENTO','DEFESA!','DESVIO','CORTE DE CABEÇA','SAÍDA DO GOLEIRO']);
  for(let e of game.logs)if(names.has(e.s)){
- let o=document.createElement('option');o.value=String(e.t);o.textContent=Math.floor(e.t/2+1)+"′ · "+e.s;select.appendChild(o)
+ let o=document.createElement('option');o.value=String(e.t);o.textContent=Math.floor(e.t/4+1)+"′ · "+e.s;select.appendChild(o)
  }
 }
 $('#clips').onchange=()=>{let el=$('#clips');if(el.value==='')return;T=max(0,Number(el.value)-1.22);prev=0;el.value='';play(true);draw()};
 function restartGame(fresh){whistle();if(fresh){spriteCache.clear();game=simulate(Math.random()*4294967296>>>0);clips()}T=0;prev=0;$('#next').disabled=!game.logs.some(e=>e.s==='CHUTE');play(true);if(W)draw()}
 $('#newgame').onclick=()=>restartGame(true);$('#replay').onclick=()=>restartGame(false);
 $('#next').onclick=()=>{let event=game.logs.find(e=>e.s==='CHUTE'&&e.t>T+2.05)||game.logs.find(e=>e.s==='CHUTE');if(event){T=max(0,event.t-2);draw();play(true)}};
-$('#pause').onclick=cv.onclick=()=>{if(T>=180)restartGame(false);else play(!run)};$('#repeat').onclick=()=>{T=max(0,T-8);play(true);draw()};
+$('#pause').onclick=cv.onclick=()=>{if(T>=game.end)restartGame(false);else play(!run)};$('#repeat').onclick=()=>{T=max(0,T-8);play(true);draw()};
 $('#speed').onclick=()=>{rate=rate===1?.5:rate===.5?.25:rate===.25?1.5:1;$('#speed').textContent=String(rate).replace('.',',')+'×'}
 $('#view').onclick=()=>{cam=(cam+1)%3;$('#view').textContent=['Estádio','Equilibrada','Perto'][cam];resize()}
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#stage').requestFullscreen()}catch{$('#stage').classList.toggle('expand');resize()}}
