@@ -129,6 +129,7 @@ function simulate(key,clubs=[{},{}],options={}){
  wall.slice(0,3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
  }
  if(type==='free'||type==='offside'){
+ if(52.5+(bx+52.5)*d<42){for(const b of actors)if(b!==a&&!b.off&&b.team===a.team&&b.i>1){let base=shape[b.i];b.x=cl(-52.5+d*(base[0]-38),-102,-3);b.y=cl(base[1]*d*1.22,-30,30);b.u=b.v=0;}}
  for(const b of actors)if(!b.off&&b.team!==a.team){
  let dx=b.x-bx,dy=b.y-by,dist=hypot(dx,dy);
  if(dist<9.15){if(dist<.01){dx=-d;dy=0;dist=1}b.x=cl(bx+dx/dist*9.2,-104.65,-.35);b.y=cl(by+dy/dist*9.2,-32,32)}
@@ -293,7 +294,7 @@ function simulate(key,clubs=[{},{}],options={}){
  freeBall(f);loose.u*=-.7;loose.v+=rand()*5-2.5;record('BARREIRA')
  }else if(r>=1){
  if(f.save){if(hypot(bx-f.keeper.x,by-f.keeper.y)>1.28||rand()<.13){freeBall(f);loose.u*=-.75;record('REBOTE')}else if(rand()<.52)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
- else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;let decisive=scores[f.side]===scores[1-f.side]+1;let styles=['corrida','coletiva','bracos','assistencia'];let style=styles[Math.floor(rand()*styles.length)];let duration=decisive?4.5:3.2;celebration={side:f.side,scorer:f.a,start:time,style,x:cl(f.a.x+f.a.d*4,-100,-5),y:style==='corrida'?(f.a.y<0?-27:27):cl(f.a.y,-23,23)};resetAt=time+duration;act(f.a,'goal');record('GOL!',duration);logs[logs.length-1].celebration=style;logs[logs.length-1].player=f.a.n}else record('PRA FORA',1.8)}
+ else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;let decisive=scores[f.side]===scores[1-f.side]+1;let styles=['corrida','coletiva','bracos','assistencia'];let style=styles[Math.floor(rand()*styles.length)];let duration=decisive?9:7;celebration={side:f.side,scorer:f.a,start:time,style,x:cl(f.a.x+f.a.d*4,-100,-5),y:f.a.y<0?-29:29};resetAt=time+duration;act(f.a,'goal');record('GOL!',duration);logs[logs.length-1].celebration=style;logs[logs.length-1].player=f.a.n}else record('PRA FORA',1.8)}
  }
  }else if(flight.out){let q=cl((time-resetAt+1.25)/.69);bx=mix(flight.hit[0],flight.exit[0],q);by=mix(flight.hit[1],flight.exit[1],q);bz=mix(flight.hit[2],.12,q)+sin(q*pi)*1.17}
  else{bz=max(.12,bz-.092);bx+=d*.019}
