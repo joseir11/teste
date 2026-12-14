@@ -124,21 +124,21 @@ function simulate(key,clubs=[{},{}],options={}){
  if(b.i===1&&b.team!==a.team){b.x=end-d*.35;b.y=0}
  else if(abs(b.x-end)<21){b.x=end-d*(21+rand()*4);b.y=(b.i-6)*2.4}
  }
- }else if(type==='free'&&abs(end-bx)<28){
+ }else if(type==='free'&&abs(end-bx)<40){
  let ang=angle(-by,end-bx);
  let wall=actors.filter(b=>!b.off&&b.team!==a.team&&b.i>1).sort((u,v)=>hypot(u.x-bx,u.y-by)-hypot(v.x-bx,v.y-by));
- wall.slice(0,3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
+ wall.slice(0,abs(by)>18?2:3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
  }
  if(type==='free'||type==='offside'){
- if(type==='free'&&abs(end-bx)<38&&abs(by)>13){let targets=actors.filter(b=>!b.off&&b.team===a.team&&b!==a&&b.i>=6);targets.forEach((b,i)=>{b.x=cl(end-d*(8+Math.floor(i/3)*6),-102,-3);b.y=(i%3-1)*7;b.u=b.v=0;});}
+ if(type==='free'&&abs(end-bx)<42){let targets=actors.filter(b=>!b.off&&b.team===a.team&&b!==a&&b.i>=6);targets.forEach((b,i)=>{b.x=cl(end-d*(8+Math.floor(i/3)*6),-102,-3);b.y=(i%3-1)*7;b.u=b.v=0;});let markers=actors.filter(b=>!b.off&&b.team!==a.team&&b.i>1).sort((l,r)=>hypot(l.x-bx,l.y-by)-hypot(r.x-bx,r.y-by)).slice(3);markers.forEach((b,i)=>{let t=targets[i%targets.length];if(t){b.x=cl(t.x+d*1.8,-103,-2);b.y=cl(t.y+(i%2?1.8:-1.8),-30,30);b.u=b.v=0;}});}
  if(52.5+(bx+52.5)*d<48){for(const b of actors)if(b!==a&&!b.off&&b.team===a.team&&b.i>1){let base=shape[b.i];b.x=cl(bx+d*(b.i<6?12+(b.i%2)*9:b.i<9?30:48),-102,-3);b.y=cl(base[1]*1.45+(b.i%2?4:-4),-30,30);b.u=b.v=0;}}
  for(const b of actors)if(!b.off&&b.team!==a.team){
  let dx=b.x-bx,dy=b.y-by,dist=hypot(dx,dy);
  if(dist<9.15){if(dist<.01){dx=-d;dy=0;dist=1}b.x=cl(bx+dx/dist*9.2,-104.65,-.35);b.y=cl(by+dy/dist*9.2,-32,32)}
  }
  a.runup={x:bx-d*.42,y:by,start:time+.75,end:dead};a.x=cl(bx-d*3.2,-104.65,-.35);a.y=by;
- }else{a.x=bx-d*.42;a.y=by}
- a.face=angle(-by,end-bx);bz=.12
+ }else if(type==='throw'){a.x=bx;a.y=Math.sign(by)*34.25;a.u=a.v=0;dead=time+2.2;act(a,'throw',dead,angle(-by,0));}else{a.x=bx-d*.42;a.y=by}
+ a.face=type==='throw'?angle(-by,0):angle(-by,end-bx);bz=type==='throw'?.95:.12
  }
  function foul(a,b,range){
  let pen=abs((a.d>0?0:-105)-bx)<=16.5&&abs(by)<=20.16;
@@ -186,9 +186,9 @@ function simulate(key,clubs=[{},{}],options={}){
  else crossBall(true)
  }
  else if(type==='penalty')kick(null,true,false,true);
- else if(type==='free'&&105-progress<38&&abs(by)>13&&actors.some(b=>!b.off&&b.team===side&&b!==a&&b.i>=6&&abs(b.x-(a.d>0?0:-105))<24&&!isOffside(b,a.d))){crossBall(false);}
+ else if(type==='free'&&105-progress<42&&abs(by)>13&&actors.some(b=>!b.off&&b.team===side&&b!==a&&b.i>=6&&abs(b.x-(a.d>0?0:-105))<24&&!isOffside(b,a.d))){crossBall(false);}
  else if(type==='free'&&range<27&&abs(by)<17&&rand()<.78){record('FALTA DIRETA');kick(null,true);flight.wall=true}
- else if(type==='throw'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass){kick(pass,false,false,false,true);actions[a.n][actions[a.n].length-1].kind='throw';flight.loft=2.1;flight.duration=max(.45,hypot(flight.tx-flight.x,flight.ty-flight.y)/12);}}else{let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,type==='offside')}
+ else if(type==='throw'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass){kick(pass,false,false,false,true);actions[a.n].pop();flight.throwHeight=bz;flight.loft=.85;flight.duration=max(.45,hypot(flight.tx-flight.x,flight.ty-flight.y)/12);}}else{let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,type==='offside')}
  }
  else if(a.i!==1&&age>.28&&gap<1.45&&time-lastSlide>1.3&&time>=press.freeze&&rand()<rls.riscoCarrinho){
  lastSlide=time;
@@ -261,7 +261,7 @@ function simulate(key,clubs=[{},{}],options={}){
  a.phase+=min(2.08,.78+speed*.24)*cl(speed/.57)/hz;
  tracks[a.n].push([a.x,a.y,a.u,a.v,a.face,a.phase,segment])
  }
- if(owner&&time<dead){touch[touch.length-1][1]=time}
+ if(owner&&time<dead){if(setPlay==='throw'){let q=cl((time-(dead-1.2))/1.2);bx=owner.x;by=owner.y+Math.sign(-owner.y)*(.12+.42*q);bz=.95+1.35*smooth(q);}touch[touch.length-1][1]=time}
  else if(owner){
  let a=owner,q=.365+.39*sin(pi*(a.phase+.1))**2*min(1,hypot(a.u,a.v)/4);
  let w=cl((time-hold)*6,.28,1);
@@ -271,7 +271,7 @@ function simulate(key,clubs=[{},{}],options={}){
  }else if(loose){/* resolved above */}else if(!resetAt){
  let f=flight,r=cl((time-f.t)/f.duration),s=r+.14*r*(1-r);
  
- bx=mix(f.x,f.tx,s);by=mix(f.y,f.ty,s);bz=.12+(f.shoot?f.loft*s+(f.header?1.83*(1-s):0)+.26*sin(pi*r):f.loft*4*r*(1-r)+(f.high?1.83*r:0));
+ bx=mix(f.x,f.tx,s);by=mix(f.y,f.ty,s);bz=.12+(f.shoot?f.loft*s+(f.header?1.83*(1-s):0)+.26*sin(pi*r):f.loft*4*r*(1-r)+(f.high?1.83*r:0)+(f.throwHeight? (f.throwHeight-.12)*(1-r):0));
  if(!f.shoot){
  let [inter,dist]=nearest(bx,by,1-f.side);
  let reach=hypot(bx-f.to.x,by-f.to.y),keeper=actors[(1-f.side)*11];
