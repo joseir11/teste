@@ -8,9 +8,9 @@
 @media(max-width:440px){.tabs{display:grid;grid-template-columns:1fr 1fr}}@media(orientation:landscape) and (max-height:560px){footer{top:auto;bottom:53px;left:50%}.tabs button{font-size:10px;min-height:23px}}#sound[aria-pressed=true]{color:#ff8b39}
 @media(orientation:portrait){canvas.overview{height:min(63vw,48vh)}.stage:is(:fullscreen,.expand) canvas.overview{height:min(67vw,65vh)}}
 #clips{display:block;margin:5px auto 10px;background:#303033;color:white;font:600 13px system-ui;border-radius:8px;border:1px solid #535356;padding:8px 14px;width:100%;max-width:330px}</style>
-<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 06</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
+<main><header><strong><i>FAROFA</i> MANAGER</strong><small>CAMPO DE TESTES &nbsp; / &nbsp; 07</small></header><div class="stage" id="stage"><canvas aria-label="Simulação de futebol entre Paysandu e Remo"></canvas><div class="bar">
 <button id="pause" aria-label="Pausar"></button><button id="repeat" aria-label="Voltar oito segundos"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
-<input type="range" min="0" max="1000" value="0" aria-label="Posição no lance"><output></output><button id="speed">1×</button><button id="view">Estádio</button><button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
+<input type="range" min="0" max="1000" value="0" aria-label="Posição no lance"><output></output><button id="speed">1×</button><button id="view" aria-label="Alternar câmera" title="Alternar câmera">Equilibrada</button><button id="full" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
 <footer><div class="tabs"><button id="newgame">Nova partida</button><button id="replay">Rever jogo</button><button id="next">Próximo chute</button><button id="sound">Som off</button></div><p id="status"></p></footer>
 <section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div></section>
 </main>
@@ -29,17 +29,12 @@ for(let y=0,off=0;y<1870;y++)for(let x=0;x<2860;x++){
  raw[off++]=81+value;raw[off++]=125+value;raw[off++]=53+value*.84;raw[off++]=255
 }
 turf.putImageData(soil,0,0);soil=null;}
-turf.translate(2585,935);turf.scale(22,22);turf.lineWidth=.085;turf.strokeStyle='#e7f5d8c9';turf.fillStyle='#f8ffe7';
-
-for(let [x,y,w,h] of [[-105,-34,105,68],[-16.5,-20.16,16.5,40.32],[-5.5,-9.16,5.5,18.32],[-52.5,-34,0,68]])turf.strokeRect(x,y,w,h)
-function arc(x,y,r,a=0,b=2*pi){turf.beginPath();turf.arc(x,y,r,a,b);turf.stroke();if(r<.3)turf.fill()}
-arc(-11,0,.13);arc(-11,0,9.15,2.216,4.067);arc(-52.5,0,9.15);arc(-52.5,0,.14);arc(0,-34,1,pi/2,pi);arc(0,34,1,pi,pi*1.5);
-for(let i=0;i<1200;i++){let x=-rnd()*5,y=(rnd()+rnd()-1)*5;turf.fillStyle='#b9a06a37';turf.fillRect(x,y,.25,.1)}
-turf.save();turf.translate(-105,0);turf.scale(-1,1);turf.strokeRect(-16.5,-20.16,16.5,40.32);turf.strokeRect(-5.5,-9.16,5.5,18.32);arc(-11,0,.13);arc(-11,0,9.15,2.216,4.067);arc(0,-34,1,pi/2,pi);arc(0,34,1,pi,pi*1.5);turf.restore()
+turf.translate(2585,935);turf.scale(22,22);
+for(let i=0;i<1200;i++){let x=-rnd()*5,y=(rnd()+rnd()-1)*5;turf.fillStyle='#b9a06a37';turf.fillRect(x,y,.25,.1);turf.fillRect(-105-x,y,.25,.1)}
 const crowd=sheet(1080,168);
 crowd.fillStyle='#202337';crowd.fillRect(0,0,1080,168)
 for(let y=0;y<168;y+=12)for(let x=0;x<1080;x+=8){let u=x+floor(rnd()*4),v=y+floor(rnd()*4);crowd.fillStyle=['#c49970','#edc395','#97583f'][floor(rnd()*3)];crowd.fillRect(u,v,4,5);crowd.fillStyle='#201b26';crowd.fillRect(u,v,4,2);crowd.fillStyle=['#d7e9ff','#156cc5','#204684','#202642','#de7726','#758ac0','#eae8dd'][floor(rnd()*7)];crowd.fillRect(u-1,v+5,7,6);crowd.fillStyle='#10133188';crowd.fillRect(u-1,v+9,7,3)}
-let W,H,S,X,Y,A,B,cam=0,T=0,run=true,rate=1;
+let W,H,S,X,Y,A,B,cam=1,T=0,run=true,rate=1;
 function P(x,y,z=0){return [W*.5+S*(A*(x-X)+B*(y-Y)),H*.48+S*((A*(y-Y)-B*(x-X))*.54-z*.86)]}
 function line(a,b,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
 function poly(c,...p){g.fillStyle=c;g.beginPath();for(let q of p)g.lineTo(...q);g.closePath();g.fill()}
@@ -80,13 +75,24 @@ function pitch(){
  g.drawImage(terrace.canvas,0,0,W,H*.56);g.drawImage(terrace.canvas,0,H*.55,W,H*.45)
  g.save();g.translate(...P(0,0));g.transform(A*S,-B*.54*S,B*S,A*.54*S,0,0);
  g.imageSmoothingEnabled=true;g.drawImage(turf.canvas,121,77,2618,1716,-112,-39,119,78);
- g.strokeStyle='#f4ffe5d9';g.lineWidth=max(.095,1.27/S);g.strokeRect(-105,-34,105,68);
- g.beginPath();g.moveTo(-52.5,-34);g.lineTo(-52.5,34);g.stroke();
- g.beginPath();g.arc(-52.5,0,9.15,0,pi*2);g.stroke();
- for(let side of [1,-1]){g.save();if(side<0){g.translate(-105,0);g.scale(-1,1)}
- g.strokeRect(-16.5,-20.16,16.5,40.32);g.strokeRect(-5.5,-9.16,5.5,18.32);
- g.beginPath();g.arc(-11,0,9.15,2.216,4.067);g.stroke();g.restore()}
  g.restore();
+ // Keep line weights constant in screen space, with every mark projected from the same pitch.
+ g.save();g.strokeStyle='#f3f9dfe6';g.fillStyle='#fffceb';g.lineWidth=cl(S*.089,1.12,2.6);g.lineJoin='round';g.lineCap='round';g.beginPath();
+ function path(...points){points.forEach(([x,y],i)=>i?g.lineTo(...P(x,y)):g.moveTo(...P(x,y)))}
+ function arc(x,y,r,start=0,end=2*pi){
+ let pts=[],count=max(10,Math.ceil((end-start)*r*S/5));
+ for(let j=0;j<=count;j++){let a=mix(start,end,j/count);pts.push([x+cos(a)*r,y+sin(a)*r])}path(...pts)
+ }
+ function spot(x){let [u,v]=P(x,0),r=cl(.155*S,1.55,5);g.moveTo(u+r,v);g.ellipse(u,v,r,r*.62,0,0,2*pi)}
+ path([-105,-34],[0,-34],[0,34],[-105,34],[-105,-34]);path([-52.5,-34],[-52.5,34]);arc(-52.5,0,9.15)
+ const phi=Math.acos(5.5/9.15);
+ for(let sign of [1,-1]){
+ let x=sign===1?-105:0;
+ for(let [d,r] of [[16.5,20.16],[5.5,9.16]])path([x,-r],[x+sign*d,-r],[x+sign*d,r],[x,r]);
+ let a=sign===1?0:pi;arc(x+11*sign,0,9.15,a-phi,a+phi);
+ arc(x,-34,1,sign===1?0:pi/2,sign===1?pi/2:pi);arc(x,34,1,sign===1?-pi/2:pi,sign===1?0:1.5*pi)
+ }
+ g.stroke();g.beginPath();spot(-52.5);spot(-11);spot(-94);g.fill();g.restore();
  if(cam===0){
  let a=P(-112,-38),b=P(7,-38),h=max(H*.24,S*17);g.save();g.translate(...a);g.transform((b[0]-a[0])/1680,(b[1]-a[1])/1680,0,h/300,0,0);
  g.drawImage(terrace.canvas,0,-300);g.restore();
@@ -490,7 +496,7 @@ function prime(){
  for(let id in pl().tracks){let n=+id,[u,v]=P(...pos(n,T));if(u<-S*2||v<-S||u>W+S*2||v>H+3*S)continue;renderPose(n,frame);if(performance.now()-start>3)break}
 }
 function runner(n,t){
- let [x,y]=pos(n,t),[px,py]=P(x,y),s=S/R*(cam===0?1.44:1);
+ let [x,y]=pos(n,t),[px,py]=P(x,y),s=S/R*(cam===0?1.44:cam===1?1.13:1);
  if(px<-S*2||py<-S||px>W+S*2||py>H+3*S)return;
  const sprite=renderPose(n,round(t*32));
  g.drawImage(sprite,px-64*s,py-96*s,N*s,N*s)
@@ -513,14 +519,22 @@ function pixelText(s,x,y,size,ink='#fff'){
 
 function draw(){
  let b=ball(T),p=pl(),portrait=W<H,now=current(T);
- A=cos([.07,.51,.91][cam]);B=sin([.07,.51,.91][cam]);
+ A=cos([.07,.74,.91][cam]);B=sin([.07,.74,.91][cam]);
  S=min(W/(portrait?18:27),H/14)*[1,.59,1.02][cam];
  X=0;Y=0;let weightSum=0;
  for(let j=-9;j<=9;j++){let time=cl(T+.05+j*.06,0,p.end);if(current(time).segment!==now.segment)continue;
  let pt=ball(time),weight=10-abs(j);X+=pt[0]*weight;Y+=pt[1]*weight;weightSum+=weight}
- X=cl(X/weightSum,-103.8,-1.2);Y=Y/weightSum*.975;
+ X=X/weightSum;Y=Y/weightSum;
+ if(cam===1){
+ // At a corner keep the box in view instead of centering the stands.
+ X=cl(X,portrait?-100.8:-98.8,portrait?-4.2:-6.2);
+ Y=cl(Y,-27.5,27.5);
+ }else{X=cl(X,-103.8,-1.2);Y*=.975}
+ const [screenX]=P(...b),limitX=W*.34;
+ let pan=(screenX-W*.5-cl(screenX-W*.5,-limitX,limitX))/S;
+ X+=A*pan;Y+=B*pan;
  // Ease tracking at the edges so the ball clears the radar and scoreboard.
- const [,screenY]=P(...b),ratio=screenY/H,upper=.2,lower=.718;
+ const [,screenY]=P(...b),ratio=screenY/H,upper=.228,lower=.69;
  let shift=(ratio>lower?ratio-lower+.065*Math.tanh((lower-ratio)/.065):ratio<upper?ratio-upper+.065*Math.tanh((upper-ratio)/.065):0)*H/(S*.54);
  X-=B*shift;Y+=A*shift;
  if(cam===0){
@@ -537,7 +551,7 @@ function draw(){
  let n=+id,[x,y]=pos(n,T),[u,v]=P(x,y);
 
  if(u>-2*S&&u<W+2*S&&v>-S&&v<H+3*S){
- let s=S/R*(cam===0?1.44:1),shape=renderPose(n,round(T*32));
+ let s=S/R*(cam===0?1.44:cam===1?1.13:1),shape=renderPose(n,round(T*32));
  g.save();g.globalAlpha=.83;g.translate(u,v);g.transform(1,0,-.14,-.244,0,0);g.drawImage(shape.shade.canvas,-64*s,-96*s,N*s,N*s);g.restore()
  }
  objects.push([v,()=>{runner(n,T);if(n>22)official(n,T)}])
@@ -548,7 +562,7 @@ function draw(){
  objects.push([P(0,3.66)[1],()=>goal()],[P(-105,3.66)[1],()=>goal(true)]);objects.sort((a,b)=>a[0]-b[0]);for(let ob of objects)ob[1]()
 
  let done=T>=180,score=now.scores.join("-");
- let z=cam===0?1:cl(round(W/326),1,2),big=z+1;
+ let z=cam===0?1:cl(round(W/405),1,2),big=z+1;
  g.save();g.lineWidth=1;g.translate(6*z,4*z);if(cam===0&&W>700)g.scale(1.32,1.32);
  box(-6*z,-4*z,136*z,31*z,'#38495666');
  for(let j=0;j<2;j++){
@@ -563,7 +577,7 @@ function draw(){
  g.restore();
  let sec=floor(T*30),clock=String(floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
  box(W-51*z,0,51*z,29*z,'#38495666');pixelText(clock,W-26*z,5*z,big);pixelText(T>=90?'2T':'1T',W-26*z,19*z,z)
- if(cam!==0){let rw=round(min(W*.284,H*.367)),rh=round(rw*.54),rx=round((W-rw)/2),ry=H-rh-5;
+ if(cam!==0){let rw=round(min(W*.25,H*.319)),rh=round(rw*.54),rx=round((W-rw)/2),ry=H-rh-5;
  box(0,H-21*z,W,21*z,'#59657691');box(rx,ry,rw,rh,'#46524896');
  g.strokeStyle='#ffffffcf';g.lineWidth=1.45;g.strokeRect(rx,ry,rw,rh);
  line([rx+rw/2,ry],[rx+rw/2,ry+rh],'#ffffffcf',1.4);
@@ -588,7 +602,7 @@ function draw(){
  $('#status').textContent=done?'Fim de jogo · '+score:now.notice||['Paysandu','Remo'][now.side]+' com a bola';
 }
 
-function resize(){cv.classList.toggle('overview',cam===0);let q=cv.getBoundingClientRect(),scale=min(1.65,800/q.width,690/q.height);W=cv.width=round(q.width*scale);H=cv.height=round(q.height*scale);draw()}
+function resize(){cv.classList.toggle('overview',cam===0);let q=cv.getBoundingClientRect(),scale=min(1.8,1060/q.width,830/q.height);W=cv.width=round(q.width*scale);H=cv.height=round(q.height*scale);draw()}
 let drag=false,prev=0,idle=0;
 let audio=null,sound=false;
 function whistle(count=1){
@@ -621,9 +635,9 @@ $('#newgame').onclick=()=>restartGame(true);$('#replay').onclick=()=>restartGame
 $('#next').onclick=()=>{let event=game.logs.find(e=>e.s==='CHUTE'&&e.t>T+2.05)||game.logs.find(e=>e.s==='CHUTE');if(event){T=max(0,event.t-2);draw();play(true)}};
 $('#pause').onclick=cv.onclick=()=>{if(T>=180)restartGame(false);else play(!run)};$('#repeat').onclick=()=>{T=max(0,T-8);play(true);draw()};
 $('#speed').onclick=()=>{rate=rate===1?.5:rate===.5?.25:rate===.25?1.5:1;$('#speed').textContent=String(rate).replace('.',',')+'×'}
-$('#view').onclick=()=>{cam=(cam+1)%3;$('#view').textContent=['Estádio','Aberta','Perto'][cam];resize()}
+$('#view').onclick=()=>{cam=(cam+1)%3;$('#view').textContent=['Estádio','Equilibrada','Perto'][cam];resize()}
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#stage').requestFullscreen()}catch{$('#stage').classList.toggle('expand');resize()}}
 let slider=$('input');slider.oninput=()=>{drag=true;T=slider.value*pl().end/1000;draw()};slider.onchange=()=>{drag=false};slider.onpointercancel=()=>drag=false;
-window.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play(!run)}if(['1','2','3'].includes(e.key)){cam=+e.key-1;$('#view').textContent=['Estádio','Aberta','Perto'][cam];resize()}}
+window.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play(!run)}if(['1','2','3'].includes(e.key)){cam=+e.key-1;$('#view').textContent=['Estádio','Equilibrada','Perto'][cam];resize()}}
 window.onresize=resize;document.addEventListener('visibilitychange',()=>prev=0);if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);restartGame(true);resize();requestAnimationFrame(tick)
 </script></html>
