@@ -155,7 +155,7 @@ function simulate(key,clubs=[{},{}],options={}){
  for(let step=0;step<=Math.round(halfEnd*hz)+(half===1?180*hz:0);step++){
  time=step/hz;
  if(step===0)restart(0);else if(half===1&&time>=halfEnd){half=2;halfEnd=time+180;stopped=0;restart(1);if(!options.clima&&rand()<.35)weather=Farofa.clima(rand)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,flight.miss)}
- if((resetAt||time<dead)&&stopped<40){stopped+=1/hz;added[half-1]+=1/hz;halfEnd+=1/hz;}
+ if((resetAt||time<dead)&&stopped<24){let extra=(celebration?.style?.length? .35:.22)/hz;stopped+=extra;added[half-1]+=extra;halfEnd+=extra;}
  let side=owner?owner.team:(loose||flight).side,d=(side===0?1:-1)*(half===1?1:-1),progress=52.5+(bx+52.5)*d;
  if(!resetAt)stats[side][3]++;
  let [press,gap]=nearest(bx,by,1-side),second=nearest(bx,by,1-side,press)[0];
