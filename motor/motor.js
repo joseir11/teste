@@ -37,7 +37,7 @@ function simulate(key,clubs=[{},{}],options={}){
  function crossBall(exempt=false){
  let a=owner,d=a.d,end=d>0?0:-105,side=a.team;
  let targets=actors.filter(b=>!b.off&&b.team===side&&b!==a&&b.i>1).sort((l,r)=>hypot(l.x-end+8*d,l.y)-hypot(r.x-end+8*d,r.y));
- let to=targets[0],tx=cl(to.x+d*cl(abs(end-to.x)-6,-2,4),-103,-2),ty=to.y*.67,duration=cl(hypot(tx-bx,ty-by)/16,1.13,2.26);
+ let to=targets.find(b=>exempt||!isOffside(b,d))||targets[0],tx=cl(to.x+d*cl(abs(end-to.x)-6,-2,4),-103,-2),ty=to.y*.67,duration=cl(hypot(tx-bx,ty-by)/16,1.13,2.26);
  act(a,'kick',time,angle(ty-a.y,tx-a.x));stats[side][2]++;stats[side][4]++;
  flight={a,to,offside:!exempt&&isOffside(to,d),side,tx,ty,duration,t:time,x:bx,y:by,loft:3.35,high:true};
  owner=null;record('CRUZAMENTO',duration)
@@ -48,6 +48,7 @@ function simulate(key,clubs=[{},{}],options={}){
  function restart(who,goalKick=false){
  segment++;celebration=null;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
  for(let a of actors){
+ if(goalKick){a.runup=null;a.dribbleUntil=0;a.u=a.v=0;continue;}
  a.freeze=0;a.dribbleUntil=0;a.breakUntil=-1;a.runup=null;let side=(a.team===0?1:-1)*(half===1?1:-1);a.d=side;
  a.x=-52.5+side*(shape[a.i][0]-52.5-(a.team!==who&&a.i>=7?8:0));
  a.y=shape[a.i][1]*side;a.u=a.v=0;a.face=side===1?0:pi;a.phase=rand()
@@ -129,6 +130,7 @@ function simulate(key,clubs=[{},{}],options={}){
  wall.slice(0,3).forEach((b,i)=>{b.x=bx+9.15*cos(ang)-(i-1)*.8*sin(ang);b.y=by+9.15*sin(ang)+(i-1)*.8*cos(ang);b.face=ang+pi})
  }
  if(type==='free'||type==='offside'){
+ if(type==='free'&&abs(end-bx)<38&&abs(by)>13){let targets=actors.filter(b=>!b.off&&b.team===a.team&&b!==a&&b.i>=6);targets.forEach((b,i)=>{b.x=cl(end-d*(8+Math.floor(i/3)*6),-102,-3);b.y=(i%3-1)*7;b.u=b.v=0;});}
  if(52.5+(bx+52.5)*d<48){for(const b of actors)if(b!==a&&!b.off&&b.team===a.team&&b.i>1){let base=shape[b.i];b.x=cl(bx+d*(b.i<6?12+(b.i%2)*9:b.i<9?30:48),-102,-3);b.y=cl(base[1]*1.45+(b.i%2?4:-4),-30,30);b.u=b.v=0;}}
  for(const b of actors)if(!b.off&&b.team!==a.team){
  let dx=b.x-bx,dy=b.y-by,dist=hypot(dx,dy);
@@ -154,7 +156,7 @@ function simulate(key,clubs=[{},{}],options={}){
  }
  for(let step=0;step<=Math.round(halfEnd*hz)+(half===1?180*hz:0);step++){
  time=step/hz;
- if(step===0)restart(0);else if(half===1&&time>=halfEnd){half=2;halfEnd=time+180;stopped=0;restart(1);if(!options.clima&&rand()<.35)weather=Farofa.clima(rand)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,flight.miss)}
+ if(step===0)restart(0);else if(half===1&&time>=halfEnd){half=2;halfEnd=time+180;stopped=0;restart(1);if(!options.clima&&rand()<.35)weather=Farofa.clima(rand)}else if(resetAt&&time>=resetAt){if(corner)setupCorner();else restart(next,!!flight?.miss)}
  if((resetAt||time<dead)&&stopped<24){let extra=(celebration?.style?.length? .35:.22)/hz;stopped+=extra;added[half-1]+=extra;halfEnd+=extra;}
  let side=owner?owner.team:(loose||flight).side,d=(side===0?1:-1)*(half===1?1:-1),progress=52.5+(bx+52.5)*d;
  if(!resetAt)stats[side][3]++;
@@ -184,6 +186,7 @@ function simulate(key,clubs=[{},{}],options={}){
  else crossBall(true)
  }
  else if(type==='penalty')kick(null,true,false,true);
+ else if(type==='free'&&105-progress<38&&abs(by)>13&&actors.some(b=>!b.off&&b.team===side&&b!==a&&b.i>=6&&abs(b.x-(a.d>0?0:-105))<24&&!isOffside(b,a.d))){crossBall(false);}
  else if(type==='free'&&range<27&&abs(by)<17&&rand()<.78){record('FALTA DIRETA');kick(null,true);flight.wall=true}
  else if(type==='throw'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass){kick(pass,false,false,false,true);actions[a.n][actions[a.n].length-1].kind='throw';flight.loft=2.1;flight.duration=max(.45,hypot(flight.tx-flight.x,flight.ty-flight.y)/12);}}else{let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,type==='offside')}
  }
