@@ -14,8 +14,8 @@
 <footer><div class="tabs"><button id="newgame">Nova partida</button><button id="replay">Rever jogo</button><button id="next">Próximo chute</button><button id="sound">Som off</button></div><p id="status"></p></footer>
 <section class="numbers"><select id="clips" aria-label="Rever lance"></select><div><b>Paysandu</b><span>×</span><b>Remo</b></div><aside><select id="plan0" aria-label="Tática do Paysandu"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select><select id="plan1" aria-label="Tática do Remo"><option value="">Automático</option><option value="equilibrado">Equilíbrio</option><option value="pressao">Pressão alta</option><option value="contra">Contra-ataque</option><option value="posse">Posse</option><option value="alas">Pelas alas</option><option value="bloco">Bloco baixo</option></select></aside><small id="info"></small><small>As táticas entram em vigor ao tocar em Nova partida.</small><div id="possession"></div><div id="passes"></div><div id="shots"></div><div id="crosses"></div><div id="headers"></div><div id="corners"></div><div id="fouls"></div><div id="s0"></div><div id="s1"></div><div id="s2"></div><div id="s3"></div><div id="s4"></div></section>
 </main>
-<script src="motor/regras.js?v=career11"></script>
-<script src="motor/motor.js?v=career11"></script>
+<script src="motor/regras.js?v=career13"></script>
+<script src="motor/motor.js?v=career13"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),cv=$('canvas'),g=cv.getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,hypot,abs,min,max,round,floor}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,f)=>a+(b-a)*f,ease=f=>f*f*(3-2*f);
@@ -128,6 +128,7 @@ function goal(left=false){
 }
 const smooth=x=>ease(cl(x)),pulse=(x,a,b,c)=>smooth((x-a)/(b-a))*smooth((c-x)/(c-b)),angle=Math.atan2,turn=(a,b,v)=>a+angle(sin(b-a),cos(b-a))*v;
 const team=n=>n<=11?0:1,no=n=>(n-1)%11+1,ids=Array.from({length:22},(_,i)=>i+1),hz=20;let limit=360*hz;
+let cameraFollow=null;
 let game,career=null,reported=false,replayState=null,replayed=new Set();
 const clubName=i=>career?.teams[i].name||['Paysandu','Remo'][i];
 function simulate(key){
@@ -361,6 +362,7 @@ function draw(){if(!game)return;
  for(let j=-9;j<=9;j++){let time=cl(T+.05+j*.06,0,p.end);if(current(time).segment!==now.segment)continue;
  let pt=ball(time),weight=10-abs(j);X+=pt[0]*weight;Y+=pt[1]*weight;weightSum+=weight}
  X=X/weightSum;Y=Y/weightSum;
+ if(cameraFollow&&Math.abs(T-cameraFollow.t)<.5&&cameraFollow.cam===cam){let dt=Math.abs(T-cameraFollow.t);let alpha=1-Math.exp(-dt*7);X=mix(cameraFollow.x,X,alpha);Y=mix(cameraFollow.y,Y,alpha)}cameraFollow={x:X,y:Y,t:T,cam};
  if(cam===1){
  // At a corner keep the box in view instead of centering the stands.
  X=cl(X,portrait?-100.8:-98.8,portrait?-4.2:-6.2);
@@ -465,7 +467,7 @@ $('#sound').onclick=async()=>{
 }
 function tick(now){if(game&&run&&!drag&&prev&&!document.hidden){let old=T;T+=min(.10,(now-prev)/1000)*rate;
  if(sound&&game.logs.some(e=>e.t>old&&e.t<=T&&['FALTA','IMPEDIMENTO','GOL!','2º TEMPO','REINÍCIO'].includes(e.s)&&!(e.s==='FALTA'&&game.logs.some(v=>v.t===e.t&&v.s==='VANTAGEM'))))whistle();
- if(replayState&&T>=replayState.goal){T=replayState.resume;replayState=null;}else if(!replayState){let goal=game.logs.find(e=>e.s==='GOL!'&&!replayed.has(e.t)&&old<e.t+9.1&&T>=e.t+9.1);if(goal){replayed.add(goal.t);replayState={goal:goal.t+.35,resume:T};T=max(0,goal.t-5);}}if(T>=game.end){whistle(3);T=game.end;play(false);if(career&&!reported){reported=true;parent.postMessage({type:'farofa-finish',token:career.token,score:current(T).scores,stats:current(T).stats,logs:game.logs},location.origin)}}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
+ if(replayState&&T>=replayState.goal){T=replayState.resume;replayState=null;cameraFollow=null;}else if(!replayState){let goal=game.logs.find(e=>e.s==='GOL!'&&!replayed.has(e.t)&&old<e.t+9.1&&T>=e.t+9.1);if(goal){replayed.add(goal.t);replayState={goal:goal.t+.35,resume:T};T=max(0,goal.t-5);cameraFollow=null;}}if(T>=game.end){whistle(3);T=game.end;play(false);if(career&&!reported){reported=true;parent.postMessage({type:'farofa-finish',token:career.token,score:current(T).scores,stats:current(T).stats,logs:game.logs},location.origin)}}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
 function play(on){run=on;$('#pause').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="'+(run?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('#pause').ariaLabel=run?'Pausar':'Continuar'}
 function clips(){
  let select=$('#clips');select.innerHTML='<option value="">Rever lance</option>';
@@ -475,10 +477,10 @@ function clips(){
  }
 }
 $('#clips').onchange=()=>{let el=$('#clips');if(el.value==='')return;T=max(0,Number(el.value)-1.22);prev=0;el.value='';play(true);draw()};
-function restartGame(fresh){replayed.clear();replayState=null;whistle();if(fresh){spriteCache.clear();game=simulate(Math.random()*4294967296>>>0);clips()}T=0;prev=0;$('#next').disabled=!game.logs.some(e=>e.s==='CHUTE');play(true);if(W)draw()}
+function restartGame(fresh){cameraFollow=null;replayed.clear();replayState=null;whistle();if(fresh){spriteCache.clear();game=simulate(Math.random()*4294967296>>>0);clips()}T=0;prev=0;$('#next').disabled=!game.logs.some(e=>e.s==='CHUTE');play(true);if(W)draw()}
 $('#newgame').onclick=()=>restartGame(true);$('#replay').onclick=()=>restartGame(false);
 $('#next').onclick=()=>{let event=game.logs.find(e=>e.s==='CHUTE'&&e.t>T+2.05)||game.logs.find(e=>e.s==='CHUTE');if(event){T=max(0,event.t-2);draw();play(true)}};
-$('#pause').onclick=cv.onclick=()=>{if(T>=game.end)restartGame(false);else play(!run)};$('#repeat').onclick=()=>{T=max(0,T-8);play(true);draw()};
+$('#pause').onclick=cv.onclick=()=>{if(T>=game.end){if(!career)restartGame(false)}else play(!run)};$('#repeat').onclick=()=>{T=max(0,T-8);play(true);draw()};
 $('#speed').onclick=()=>{rate=rate===1?.5:rate===.5?.25:rate===.25?1.5:1;$('#speed').textContent=String(rate).replace('.',',')+'×'}
 $('#view').onclick=()=>{cam=(cam+1)%3;$('#view').textContent=['Estádio','Equilibrada','Perto'][cam];resize()}
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#stage').requestFullscreen()}catch{$('#stage').classList.toggle('expand');resize()}}
