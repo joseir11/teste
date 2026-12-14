@@ -13,6 +13,7 @@ function simulate(key,clubs=[{},{}],options={}){
  const plans=clubs.map((c,i)=>Farofa.equipe(c,i,rand,rls));
  const tracks={},logs=[],frames=[],actions={},touch=[],stats=[Array(13).fill(0),Array(13).fill(0)],scores=[0,0];
  let actors=ids.map(n=>{tracks[n]=[];actions[n]=[];return {n,i:no(n),team:team(n),...Farofa.atleta(clubs[team(n)].elenco?.[no(n)-1],clubs[team(n)],plans[team(n)].contexto,rand),pace:7}});
+ let celebration=null;
  let loose=null,strictness=rand()*.22-.11;
  let time=0,half=1,owner,flight,hold=0,bx,by,bz,resetAt=0,next=0,phase=0,notice='',until=0,prevOwner=0,segment=0,dead=0,setPlay='',corner=0,lastSlide=-5;
  const crew=[23,24,25].map(n=>{tracks[n]=[];actions[n]=[];return {n,x:-56,y:n===23?6:n===24?-35.3:35.3,face:0,phase:0}});
@@ -45,13 +46,14 @@ function simulate(key,clubs=[{},{}],options={}){
  function act(a,kind,t=time,dir=0){actions[a.n].push({kind,t,dir})}
  function take(a){loose=null;owner=a;hold=time;flight=null;act(a,'get');touch.push([time,time,a.n]);}
  function restart(who,goalKick=false){
- segment++;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
+ segment++;celebration=null;dead=0;corner=0;setPlay="";resetAt=0;prevOwner=0;
  for(let a of actors){
  a.freeze=0;a.breakUntil=-1;a.runup=null;let side=(a.team===0?1:-1)*(half===1?1:-1);a.d=side;
  a.x=-52.5+side*(shape[a.i][0]-52.5-(a.team!==who&&a.i>=7?8:0));
  a.y=shape[a.i][1]*side;a.u=a.v=0;a.face=side===1?0:pi;a.phase=rand()
  }
  take(goalKick?actors[who*11]:actors.find(a=>a.team===who&&!a.off&&a.i===9)||actors.find(a=>a.team===who&&!a.off&&a.i>1));if(!goalKick){owner.x=-52.5-owner.d*.36;owner.y=0}bx=goalKick?owner.x:-52.5;by=0;bz=.12;
+ if(goalKick){let a=owner;bx=a.x+a.d*3.5;by=0;a.x=a.d>0?-104.4:-.6; a.runup={x:bx-a.d*.42,y:by,start:time+.35,end:time+2.2};dead=time+2.2;setPlay='goalKick';}
  record(goalKick?'TIRO DE META':time===0?'INÍCIO':half===2?'2º TEMPO':'REINÍCIO')
  }
  function nearest(x,y,side,exclude){
@@ -175,7 +177,8 @@ function simulate(key,clubs=[{},{}],options={}){
  if(owner&&!resetAt&&time>=dead&&time>=owner.freeze){
  let a=owner,range=hypot(105-progress,by),wide=abs(by)>15&&progress>67,wing=a.i===7||a.i===11;
  if(setPlay){let type=setPlay;setPlay='';a.runup=null;
- if(type==='corner'){
+ if(type==='goalKick'){let pass=choosePass(a)||nearest(a.x,a.y,a.team,a)[0];if(pass)kick(pass,false,false,false,true);}
+ else if(type==='corner'){
  if(rand()<.17){let short=nearest(bx,by,side,a)[0];kick(short,false,false,false,true);record('CURTO')}
  else crossBall(true)
  }
@@ -223,7 +226,8 @@ function simulate(key,clubs=[{},{}],options={}){
  if(on&&i===9&&time<a.breakUntil&&a!==owner){
    tx=a.breakX;ty=cl(by*.33,-9,9);pace=a.pace
  }
- if(a===owner&&a.runup&&time>=a.runup.start&&time<dead){tx=a.runup.x;ty=a.runup.y;pace=a.pace}
+ if(celebration&&a.team===celebration.side&&a.i!==1&&!a.off){let elapsed=time-celebration.start,leader=celebration.scorer;let offset=a===leader?0:1.6+((a.i%3)*.65);tx=celebration.x+offset*cos(a.n*2.4);ty=celebration.y+offset*sin(a.n*2.4);pace=a.pace*(elapsed<1.8?.9:.55)}
+ else if(a===owner&&a.runup&&time>=a.runup.start&&time<dead){tx=a.runup.x;ty=a.runup.y;pace=a.pace}
  else if(time<dead||time<a.freeze||resetAt||i===1&&owner===a&&age<.86){tx=a.x;ty=a.y}
  else if(loose&&a===nearest(bx,by,a.team)[0]){tx=bx;ty=by;pace=a.pace}
  else if(a===owner){
@@ -286,7 +290,7 @@ function simulate(key,clubs=[{},{}],options={}){
  freeBall(f);loose.u*=-.7;loose.v+=rand()*5-2.5;record('BARREIRA')
  }else if(r>=1){
  if(f.save){if(hypot(bx-f.keeper.x,by-f.keeper.y)>1.28||rand()<.13){freeBall(f);loose.u*=-.75;record('REBOTE')}else if(rand()<.52)awardCorner(f.a.d,f.ty);else{take(f.keeper);record('DEFESA!',1.25)}}
- else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;act(f.a,'goal');record('GOL!',1.84)}else record('PRA FORA',1.8)}
+ else{resetAt=time+1.85;next=1-f.side;if(!f.miss){scores[f.side]++;let decisive=scores[f.side]===scores[1-f.side]+1;let styles=['corrida','coletiva','bracos','assistencia'];let style=styles[Math.floor(rand()*styles.length)];let duration=decisive?4.5:3.2;celebration={side:f.side,scorer:f.a,start:time,style,x:cl(f.a.x+f.a.d*4,-100,-5),y:style==='corrida'?(f.a.y<0?-27:27):cl(f.a.y,-23,23)};resetAt=time+duration;act(f.a,'goal');record('GOL!',duration);logs[logs.length-1].celebration=style;logs[logs.length-1].player=f.a.n}else record('PRA FORA',1.8)}
  }
  }else if(flight.out){let q=cl((time-resetAt+1.25)/.69);bx=mix(flight.hit[0],flight.exit[0],q);by=mix(flight.hit[1],flight.exit[1],q);bz=mix(flight.hit[2],.12,q)+sin(q*pi)*1.17}
  else{bz=max(.12,bz-.092);bx+=d*.019}
@@ -300,7 +304,7 @@ function simulate(key,clubs=[{},{}],options={}){
  }
  // Restarts can be awarded after the motion step. Commit all positions on the same frame.
  if(tracks[1][step][6]!==segment)for(let a of actors)tracks[a.n][step]=[a.x,a.y,0,0,a.face,a.phase,segment,+a.off];
- frames.push({owner:owner?.n||0,b:[bx,by,bz],side:owner?.team??flight?.side??side,scores:scores.slice(),segment,half,weather:weather.tipo,notice:time<until?notice:'',stats:stats.map(r=>r.slice())})
+ frames.push({owner:owner?.n||0,b:[bx,by,bz],side:owner?.team??flight?.side??side,scores:scores.slice(),segment,half,weather:weather.tipo,celebration:celebration?{style:celebration.style,side:celebration.side,player:celebration.scorer.n}:null,notice:time<until?notice:'',stats:stats.map(r=>r.slice())})
  }
  return {tracks,frames,actions,touch,end:time,added,weather,logs,key,plans,energia:actors.map(a=>a.energia)}
 }
