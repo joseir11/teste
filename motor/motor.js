@@ -37,7 +37,7 @@ function simulate(key,clubs=[{},{}],options={}){
  function crossBall(exempt=false){
  let a=owner,d=a.d,end=d>0?0:-105,side=a.team;
  let targets=actors.filter(b=>!b.off&&b.team===side&&b!==a&&b.i>1).sort((l,r)=>hypot(l.x-end+8*d,l.y)-hypot(r.x-end+8*d,r.y));
- let to=targets.find(b=>exempt||!isOffside(b,d))||targets[0],tx=cl(to.x+d*cl(abs(end-to.x)-6,-2,4),-103,-2),ty=to.y*.67,duration=cl(hypot(tx-bx,ty-by)/16,1.13,2.26);
+ let to=targets.find(b=>exempt||!isOffside(b,d))||targets[0],error=(1-skill(a,1)/100)*5+cl((3-nearest(a.x,a.y,1-side)[1])/3)*2+(weather.erro-1)*2,tx=cl(to.x+d*cl(abs(end-to.x)-6,-2,4)+(rand()-.5)*error,-103,-2),ty=cl(to.y*.67+(rand()-.5)*error,-33,33),duration=cl(hypot(tx-bx,ty-by)/16,1.13,2.26);
  act(a,'kick',time,angle(ty-a.y,tx-a.x));stats[side][2]++;stats[side][4]++;
  flight={a,to,offside:!exempt&&isOffside(to,d),side,tx,ty,duration,t:time,x:bx,y:by,loft:3.35,high:true};
  owner=null;record('CRUZAMENTO',duration)
@@ -66,7 +66,7 @@ function simulate(key,clubs=[{},{}],options={}){
  if(shoot){
  stats[side][1]++;keeper=actors[(1-side)*11];
  let far=abs(a.x-(d>0?0:-105)),range=hypot(far,a.y);
- let accuracy=skill(a,0),pressure=penalty?0:cl((3-nearest(a.x,a.y,1-side)[1])/3);
+ let accuracy=header?skill(a,0)*.55+skill(a,8)*.45-18*(1-(a.headerQuality??.5)):skill(a,0),pressure=penalty?0:cl((3-nearest(a.x,a.y,1-side)[1])/3);
  miss=rand()<cl((penalty?.095:rls.erroChute+range*.009+.1*pressure)+(70-accuracy)*.005+(weather.erro-1)*.09,.045,.61);
  ty=(rand()<.5?-1:1)*(miss?4+rand()*2:.55+rand()*2.79);
  save=!miss&&rand()<cl((penalty?.18:rls.defesa+range*.013-abs(ty)*.045)+(skill(keeper,9)-accuracy)*.008,.08,.92);
@@ -290,7 +290,21 @@ function simulate(key,clubs=[{},{}],options={}){
  else if(r>=1){
  if(f.offside&&reach<1.12){stats[f.side][11]++;stoppage(inter,'offside');record('IMPEDIMENTO')}
  else if(f.high&&dist<1.18&&dist<=reach+.23){act(inter,'header',time);if(rand()<.47)awardCorner(f.a.d,by);else{take(inter);record('CORTE DE CABEÇA')}}
- else if(reach<1.08){stats[f.side][0]++;take(f.to);if(f.high&&hypot(bx-(f.a.d===1?0:-105),by)<20&&rand()<.8)kick(null,true,true);else if(f.high)record('DOMÍNIO',.58)}
+ else if(f.high){
+ let contenders=actors.filter(p=>!p.off&&hypot(p.x-bx,p.y-by)<2.4).map(p=>{
+ let distance=hypot(p.x-bx,p.y-by),heading=skill(p,p.i===1?9:8),balance=1-cl(hypot(p.u,p.v)/9);
+ return {p,value:heading*.035+p.energia*.8+balance*.65-distance*1.8+(p.i===1?.45:0)+(rand()-.5)*.7};
+ }).sort((a,b)=>b.value-a.value);
+ let winner=contenders[0],margin=winner?winner.value-(contenders[1]?.value??0):0;
+ if(!winner||winner.value<1.2){freeBall(f);}
+ else if(winner.p.team!==f.side){let p=winner.p;if(p.i===1){take(p);record('SAÍDA DO GOLEIRO')}else{act(p,'header',time);if(abs(by)>9&&margin<.8)awardCorner(f.a.d,by);else{freeBall(f);loose.side=p.team;loose.u=-f.a.d*(3+rand()*4);loose.v=(rand()-.5)*8;record('CORTE DE CABEÇA')}}}
+ else{let p=winner.p,goalRange=hypot(bx-(p.d===1?0:-105),by),pressure=nearest(bx,by,1-p.team)[1],quality=cl((winner.value-1.2)/4)*cl((margin+.5)/2)*cl(pressure/3);
+ take(p);stats[f.side][0]++;
+ let choices=[{tipo:'dominio',valor:1.1+cl(pressure/3),risco:.1},{tipo:'cabecada',valor:2.2-goalRange/18+quality*2.2,risco:.6}];
+ if(goalRange<22&&Farofa.decidir(p,choices,rand).tipo==='cabecada'){p.headerQuality=quality;kick(null,true,true);p.headerQuality=null;}else record('DOMÍNIO',.58);
+ }
+ }
+ else if(reach<1.08){stats[f.side][0]++;take(f.to)}
  else freeBall(f)
  }
  }else if(f.wall&&r<.9&&bz<1.93&&nearest(bx,by,1-f.side)[1]<.66){
