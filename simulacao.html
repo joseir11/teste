@@ -140,7 +140,7 @@ function simulate(key){
 }
 function pl(){return game}
 function current(t){return game.frames[cl(floor(t*hz),0,limit)]}
-function sample(arr,t,idx){let k=cl(t*hz,0,limit),i=floor(k),a=arr[i],b=arr[min(limit,i+1)];return a[6]===b[6]?mix(a[idx],b[idx],k-i):a[idx]}
+function sample(arr,t,idx){let k=cl(t*hz,0,limit),i=floor(k),a=arr[min(arr.length-1,i)],b=arr[min(arr.length-1,i+1)];return a[6]===b[6]?mix(a[idx],b[idx],k-i):a[idx]}
 function pos(n,t){let a=game.tracks[n];return [sample(a,t,0),sample(a,t,1)]}
 function dir(n,t){let a=game.tracks[n],u=sample(a,t,2),v=sample(a,t,3),len=hypot(u,v);return [u/(len||1),v/(len||1),len]}
 function motion(n,t){return sample(game.tracks[n],t,5)}
@@ -307,7 +307,7 @@ const skin=[0,0xa85739,0x935233,0xfbaf72,0xcd7848,0x884328,0xf8ae79,0xffc286,0x8
  oval3([cx-.008,cy,cz+.086],.141,.123,n===10?.11:.091,hair);
  for(let k of [-1,1])oval3([cx-.098*k*gy,cy+.099*k*gx,cz],.024,.022,.039,skin);
  let ctx;
- if(spriteCache.size>=160){let key=spriteCache.keys().next().value;ctx=spriteCache.get(key);spriteCache.delete(key)}
+ if(spriteCache.size>=240){let key=spriteCache.keys().next().value;ctx=spriteCache.get(key);spriteCache.delete(key)}
  else ctx=sheet(N,N);
  if(!ctx.img)ctx.img=ctx.createImageData(N,N);ctx.img.data.set(pixels);ctx.putImageData(ctx.img,0,0);
  if(!ctx.canvas.shade)ctx.canvas.shade=sheet(N,N);
@@ -316,7 +316,7 @@ const skin=[0,0xa85739,0x935233,0xfbaf72,0xcd7848,0x884328,0xf8ae79,0xffc286,0x8
  return ctx
 }
 function renderPose(n,frame){
- let key=(cam*26+n)*10000+frame;
+ frame=Math.floor(frame/2)*2;let key=cam*100000000+n*1000000+frame;
  if(!spriteCache.has(key)){
  
  spriteCache.set(key,buildSprite(n,frame/32))
@@ -326,7 +326,7 @@ function renderPose(n,frame){
 function pHidden(n){return game.tracks[n][cl(floor(T*hz),0,limit)][7]}
 function prime(){
  if(!run||drag||!W)return;
- let start=performance.now(),frame=round(T*32)+1;
+ let start=performance.now(),frame=round(T*32)+2;
  for(let id in pl().tracks){let n=+id;if(pHidden(n))continue;let [u,v]=P(...pos(n,T));if(u<-S*2||v<-S||u>W+S*2||v>H+3*S)continue;renderPose(n,frame);if(performance.now()-start>3)break}
 }
 function runner(n,t){
@@ -461,13 +461,13 @@ $('#sound').onclick=async()=>{
  if(!window.AudioContext&&!window.webkitAudioContext){$('#sound').textContent='Sem áudio';return}
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume();sound=!sound;$('#sound').textContent=sound?'Som on':'Som off';$('#sound').setAttribute('aria-pressed',sound);if(sound)whistle()
 }
-function tick(now){if(run&&!drag&&prev&&!document.hidden){let old=T;T+=min(.4,(now-prev)/1000)*rate;
+function tick(now){if(run&&!drag&&prev&&!document.hidden){let old=T;T+=min(.10,(now-prev)/1000)*rate;
  if(sound&&game.logs.some(e=>e.t>old&&e.t<=T&&['FALTA','IMPEDIMENTO','GOL!','2º TEMPO','REINÍCIO'].includes(e.s)&&!(e.s==='FALTA'&&game.logs.some(v=>v.t===e.t&&v.s==='VANTAGEM'))))whistle();
  if(T>=game.end){whistle(3);T=game.end;play(false)}draw()}prev=now;if(window.requestIdleCallback&&!idle&&run&&!drag)idle=requestIdleCallback(()=>{idle=0;prime()});requestAnimationFrame(tick)}
 function play(on){run=on;$('#pause').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="'+(run?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('#pause').ariaLabel=run?'Pausar':'Continuar'}
 function clips(){
  let select=$('#clips');select.innerHTML='<option value="">Rever lance</option>';
- let names=new Set(['BARREIRA','LATERAL','FALTA DIRETA','IMPEDIMENTO','PÊNALTI','VANTAGEM','REBOTE','AMARELO','SEGUNDO AMARELO','VERMELHO','CHUTE','GOL!','CARRINHO','ESCANTEIO','FALTA','CABEÇADA','CRUZAMENTO','DEFESA!','DESVIO','CORTE DE CABEÇA','SAÍDA DO GOLEIRO']);
+ let names=new Set(['DRIBLE','DESARME','BARREIRA','LATERAL','FALTA DIRETA','IMPEDIMENTO','PÊNALTI','VANTAGEM','REBOTE','AMARELO','SEGUNDO AMARELO','VERMELHO','CHUTE','GOL!','CARRINHO','ESCANTEIO','FALTA','CABEÇADA','CRUZAMENTO','DEFESA!','DESVIO','CORTE DE CABEÇA','SAÍDA DO GOLEIRO']);
  for(let e of game.logs)if(names.has(e.s)){
  let o=document.createElement('option');o.value=String(e.t);o.textContent=Math.floor(e.t/4+1)+"′ · "+e.s;select.appendChild(o)
  }
